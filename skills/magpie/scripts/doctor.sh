@@ -17,6 +17,7 @@ echo "Core dependencies"
 command -v yt-dlp >/dev/null 2>&1 && ok "yt-dlp ($(yt-dlp --version 2>/dev/null))" || bad "yt-dlp (video capture)" "brew install yt-dlp  (or pipx install yt-dlp)"
 command -v ffmpeg >/dev/null 2>&1 && ok "ffmpeg (frame extraction)" || could "ffmpeg" "brew install ffmpeg — enables frame capture for demo/tutorial videos"
 command -v gh >/dev/null 2>&1 && { gh auth status >/dev/null 2>&1 && ok "gh CLI authed (richer GitHub captures)" || unv "gh CLI installed, auth unverified — run: gh auth status"; } || could "gh CLI" "brew install gh — richer GitHub captures for the rival lens"
+command -v soffice >/dev/null 2>&1 && ok "LibreOffice (slide decks → PDF for the document route)" || could "LibreOffice" "brew install --cask libreoffice — auto-converts slide decks (.pptx/.key) to PDF; without it, export to PDF by hand"
 if [ -n "${GROQ_API_KEY:-}" ] || [ -n "${OPENAI_API_KEY:-}" ] || grep -qsE "^(GROQ|OPENAI)_API_KEY=.+" "$HOME/.config/magpie/.env" 2>/dev/null; then ok "whisper key (captionless-video transcription)"; else could "whisper key" "set GROQ_API_KEY or OPENAI_API_KEY (env or ~/.config/magpie/.env) — enables transcripts for videos without captions"; fi
 
 echo
@@ -55,7 +56,6 @@ if [ -f "$VOICE" ]; then
 else
   could "voice file for --respond" "copy assets/voice-template.md to $VOICE and fill it in"
 fi
-could "captionless-video transcripts" "not in this preview — videos without captions get metadata-only capture"
 
 echo
 echo "Done. Report-only; nothing was changed."

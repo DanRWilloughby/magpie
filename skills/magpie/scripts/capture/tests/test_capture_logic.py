@@ -11,9 +11,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from capture import (  # noqa: E402
     STALE_PARTIAL_AGE_S, _cleanup_partials,
-    estimate_frame_tokens, estimate_transcript_tokens, slugify,
+    estimate_frame_tokens, estimate_transcript_tokens, is_upgradeable_capture, slugify,
 )
-from media import allocate_candidates, frame_budget, frame_width, hamming  # noqa: E402
+from media import (  # noqa: E402
+    allocate_candidates, classify_source_kind, document_route_hint,
+    frame_budget, frame_width, hamming,
+)
 from transcribe import cues_to_markdown, fmt_ts, parse_ts, parse_vtt  # noqa: E402
 
 
@@ -253,3 +256,66 @@ class TestCleanupPartials(unittest.TestCase):
 
     def test_own_none_and_missing_parent_are_safe(self):
         _cleanup_partials(self.parent / "nope", None)  # no raise
+
+
+class TestSourceRouting(unittest.TestCase):
+    """Documents (PDF/slides/images/docx) must route to the document path with a
+    named hint, never die inside yt-dlp/ffprobe (2026-08-25: an image .pptx)."""
+
+    def test_documents_by_extension(self):
+        for name in ("deck.pptx", "deck.PPTX", "brief.pdf", "notes.docx",
+                     "shot.png", "photo.JPG", "talk.key", "readme.md"):
+            self.assertEqual(classify_source_kind(name), "document", name)
+
+    def test_media_by_extension_and_default(self):
+        for name in ("clip.mp4", "talk.mkv", "pod.mp3", "voice.m4a", "raw.wav"):
+            self.assertEqual(classify_source_kind(name), "media", name)
+        # extensionless URLs (most video pages) stay media — yt-dlp decides
+        self.assertEqual(classify_source_kind("https://youtube.com/watch?v=abc"), "media")
+
+    def test_url_path_extension_detected(self):
+        self.assertEqual(
+            classify_source_kind("https://example.com/files/report.pdf?dl=1"), "document")
+        self.assertEqual(
+            classify_source_kind("https://example.com/watch/lecture.mp4"), "media")
+
+    def test_hint_names_the_route(self):
+        hint = document_route_hint("deck.pptx")
+        self.assertIn("document route", hint)
+        self.assertIn("Documents", hint)
+
+
+class TestUpgradeableCapture(unittest.TestCase):
+    """A metadata-only capture (transcript none, zero frames) may be redone —
+    the shape a captionless source leaves when no Whisper key was configured
+    (2026-08-25: Panopto lecture, key added after the first run)."""
+
+    def setUp(self):
+        import tempfile
+        self._tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self._tmp.name)
+        self.addCleanup(self._tmp.cleanup)
+
+    def _receipt(self, method, kept):
+        import json
+        (self.dir / "receipt.json").write_text(json.dumps(
+            {"transcript": {"method": method}, "frames": {"kept": kept}}))
+
+    def test_metadata_only_is_upgradeable(self):
+        self._receipt("none", 0)
+        self.assertTrue(is_upgradeable_capture(self.dir))
+
+    def test_transcribed_capture_is_immutable(self):
+        self._receipt("whisper/openai", 0)
+        self.assertFalse(is_upgradeable_capture(self.dir))
+        self._receipt("captions", 0)
+        self.assertFalse(is_upgradeable_capture(self.dir))
+
+    def test_frames_make_it_immutable(self):
+        self._receipt("none", 12)
+        self.assertFalse(is_upgradeable_capture(self.dir))
+
+    def test_missing_or_corrupt_receipt_is_immutable(self):
+        self.assertFalse(is_upgradeable_capture(self.dir))  # no receipt at all
+        (self.dir / "receipt.json").write_text("{not json")
+        self.assertFalse(is_upgradeable_capture(self.dir))

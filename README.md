@@ -28,6 +28,8 @@ git clone https://github.com/DanRWilloughby/magpie && cd magpie && ./install.sh
 
 Then restart Claude Code and say `/magpie doctor` (checks your setup) and `/magpie start` (one question, builds your profile). Feed it a URL and you're going.
 
+Not just video URLs — audio files and podcast URLs go through the same capture engine (frames skipped automatically), and PDFs, slide decks, and images get filed and read directly (decks convert to PDF — automatic if LibreOffice is installed, or a one-click export from PowerPoint/Keynote).
+
 Your library lands at `~/Documents/Magpie` (override with `MAGPIE_LIBRARY`). Reinstalling replaces the skill and never touches your library.
 
 ## Why this exists

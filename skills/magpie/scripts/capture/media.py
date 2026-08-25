@@ -69,6 +69,44 @@ def _host_is_private(hostname: str) -> bool:
     return False
 
 
+# ---------------------------------------------------------------- source routing
+
+# The capture engine handles MEDIA (video + audio). Documents route to Magpie's
+# document path (SKILL.md §2 · Documents): Claude reads PDFs/images natively, so
+# handing them to yt-dlp/ffprobe would only produce a cryptic tool error.
+DOCUMENT_EXTS = frozenset({
+    "pdf", "pptx", "ppt", "key", "odp",          # documents + slide decks
+    "docx", "doc", "odt", "rtf", "epub",
+    "xlsx", "xls", "csv", "txt", "md", "html", "htm",
+    "png", "jpg", "jpeg", "gif", "webp", "heic", "svg", "bmp", "tiff",  # images
+})
+
+AUDIO_EXTS = frozenset({"mp3", "m4a", "wav", "flac", "ogg", "opus", "aac", "aiff", "wma"})
+
+
+def classify_source_kind(source: str) -> str:
+    """'media' | 'document' from the extension of a local path or URL path.
+    Anything unrecognized is 'media' — yt-dlp/ffprobe get the final say (most
+    video URLs have no extension at all)."""
+    from urllib.parse import urlsplit
+    p = Path(source).expanduser()
+    name = p.name if p.exists() else urlsplit(source).path.rsplit("/", 1)[-1]
+    ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+    return "document" if ext in DOCUMENT_EXTS else "media"
+
+
+def document_route_hint(source: str) -> str:
+    name = Path(source).name if Path(source).expanduser().exists() else source
+    return (
+        f"{name!r} is a document, not audio/video — the capture engine only "
+        "handles media. Use the document route instead: copy the file into the "
+        "library's raw/<slug>/ and read it directly (Claude reads PDFs and images "
+        "natively; slide decks: convert to PDF first — "
+        "`soffice --headless --convert-to pdf <file>` with LibreOffice, or a "
+        "one-click export from PowerPoint/Keynote). See SKILL.md §2 · Documents."
+    )
+
+
 # ---------------------------------------------------------------- probe
 
 def sanitize_meta(text: str) -> str:
@@ -90,9 +128,12 @@ class SourceInfo:
     chapters: list[dict] = field(default_factory=list)  # {title,start_time,end_time}
     has_subtitles: bool = False
     caption_url: str | None = None  # direct VTT URL from the probe (saves a yt-dlp launch)
+    has_video: bool = True  # False → audio-only source: frames are skipped
 
 
 def probe(source: str) -> SourceInfo:
+    if classify_source_kind(source) == "document":
+        raise RuntimeError(document_route_hint(source))
     p = Path(source).expanduser()
     if p.exists():
         return _probe_local(p)
@@ -102,11 +143,18 @@ def probe(source: str) -> SourceInfo:
 def _probe_local(path: Path) -> SourceInfo:
     require("ffprobe")
     r = run(["ffprobe", "-v", "error", "-print_format", "json",
-             "-show_format", "-show_chapters", str(path)])
+             "-show_format", "-show_chapters", "-show_streams", str(path)])
     if r.returncode != 0:
         raise RuntimeError(f"ffprobe failed on {path}: {r.stderr.strip()[:300]}")
     data = json.loads(r.stdout or "{}")
     fmt = data.get("format", {})
+    # A real video stream — cover art in an mp3 shows up as an attached_pic
+    # video stream, which must not count (it would trigger frame extraction).
+    has_video = any(
+        s.get("codec_type") == "video"
+        and not (s.get("disposition") or {}).get("attached_pic")
+        for s in data.get("streams", [])
+    )
     chapters = [
         {
             "title": sanitize_meta((c.get("tags") or {}).get("title", f"Chapter {i + 1}")),
@@ -121,6 +169,7 @@ def _probe_local(path: Path) -> SourceInfo:
         is_local=True,
         url=str(path.resolve()),
         chapters=chapters,
+        has_video=has_video,
     )
 
 
@@ -143,6 +192,12 @@ def _probe_remote(url: str) -> SourceInfo:
         for i, c in enumerate(data.get("chapters") or [])
     ]
     subs = bool(data.get("subtitles")) or bool(data.get("automatic_captions"))
+    # Audio-only detection: no format offers a video codec and the entry itself
+    # has no dimensions (podcast feeds, SoundCloud, bare audio URLs).
+    formats = data.get("formats") or []
+    has_video = bool(data.get("width")) or any(
+        (f.get("vcodec") or "none") != "none" for f in formats
+    ) or not formats  # no format list → assume video, the download decides
     return SourceInfo(
         title=sanitize_meta(data.get("title") or "capture"),
         duration_s=float(data.get("duration") or 0),
@@ -154,6 +209,7 @@ def _probe_remote(url: str) -> SourceInfo:
         has_subtitles=subs,
         caption_url=pick_caption_track(data.get("subtitles") or {},
                                        data.get("automatic_captions") or {}),
+        has_video=has_video,
     )
 
 
@@ -232,9 +288,11 @@ def download_video(url: str, workdir: Path, max_height: int = 720) -> Path:
     ], timeout=1800)
     if r.returncode != 0:
         raise RuntimeError(f"yt-dlp download failed: {r.stderr.strip()[:300]}")
-    vids = [p for p in workdir.glob("video.*") if p.suffix in (".mp4", ".mkv", ".webm", ".mov")]
+    media_exts = (".mp4", ".mkv", ".webm", ".mov",
+                  ".m4a", ".mp3", ".opus", ".ogg", ".aac", ".wav")  # audio-only sources
+    vids = [p for p in workdir.glob("video.*") if p.suffix in media_exts]
     if not vids:
-        raise RuntimeError("download produced no video file")
+        raise RuntimeError("download produced no media file")
     return vids[0]
 
 

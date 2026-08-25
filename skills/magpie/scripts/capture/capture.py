@@ -62,6 +62,21 @@ def slugify(title: str, max_len: int = 60) -> str:
 STALE_PARTIAL_AGE_S = 24 * 3600
 
 
+def is_upgradeable_capture(capture_dir: Path) -> bool:
+    """True when an existing capture is metadata-only (no transcript, no frames)
+    — the shape a captionless source leaves behind when no Whisper key was
+    configured. Such a capture may be REDONE (configure a key, re-run) without
+    violating raw-immutability: there is no captured content to lose. A missing
+    or unreadable receipt means we can't prove that, so: not upgradeable."""
+    try:
+        receipt = json.loads((capture_dir / "receipt.json").read_text())
+    except (OSError, ValueError):
+        return False
+    transcript = receipt.get("transcript") or {}
+    frames = receipt.get("frames") or {}
+    return transcript.get("method") == "none" and not frames.get("kept")
+
+
 def _cleanup_partials(parent: Path, own: Path | None) -> None:
     """Remove this run's staging dir plus genuinely stale ones from crashed runs.
     Sibling captures may be mid-flight in the same parent (concurrent runs share
@@ -111,9 +126,12 @@ def _capture(source: str, detail: str = "standard", transcript_only: bool = Fals
     slug = slug or slugify(info.title)
     final_out = out_dir or (Path.cwd() / "magpie-capture" / slug)
     if final_out.exists() and any(final_out.iterdir()):
-        raise RuntimeError(
-            f"{final_out} already contains a capture — raw captures are immutable. "
-            "Use --slug/--out for a new capture, or remove the directory deliberately.")
+        if is_upgradeable_capture(final_out):
+            log("▸ existing capture is metadata-only (no transcript, no frames) — upgrading it")
+        else:
+            raise RuntimeError(
+                f"{final_out} already contains a capture — raw captures are immutable. "
+                "Use --slug/--out for a new capture, or remove the directory deliberately.")
     # Build in a hidden sibling and rename into place at the end, so an
     # interrupted capture never leaves a partial dir that looks like a real one.
     out = final_out.parent / f".{final_out.name}.partial"
@@ -154,7 +172,9 @@ def _capture(source: str, detail: str = "standard", transcript_only: bool = Fals
                 receipt["transcript"]["method"] = "captions"
 
         video: Path | None = Path(info.url) if info.is_local else None
-        need_video = not transcript_only or (not cues and allow_whisper)
+        # Download when frames are wanted (video sources only — an audio-only
+        # source has no frames to extract) or when Whisper needs the audio.
+        need_video = (not transcript_only and info.has_video) or (not cues and allow_whisper)
         if not info.is_local and need_video:
             log("▸ downloading (≤720p)")
             video = media.download_video(info.url, work / "dl")
@@ -183,7 +203,9 @@ def _capture(source: str, detail: str = "standard", transcript_only: bool = Fals
 
         # ---- frames: chapter-aware oversample → aHash dedup → budget
         manifest_lines: list[str] = []
-        if not transcript_only and video is not None and info.duration_s > 0:
+        if not info.has_video and not transcript_only:
+            log("▸ audio-only source — skipping frames")
+        if not transcript_only and info.has_video and video is not None and info.duration_s > 0:
             budget = media.frame_budget(info.duration_s, detail)
             width = media.frame_width(detail)
             cands = media.allocate_candidates(info.duration_s, budget,
@@ -265,8 +287,12 @@ def _capture(source: str, detail: str = "standard", transcript_only: bool = Fals
     receipt["out_dir"] = str(final_out)
     (out / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
     final_out.parent.mkdir(parents=True, exist_ok=True)
-    if final_out.exists():  # existed-but-empty case from the guard above
-        final_out.rmdir()
+    if final_out.exists():
+        # Either the existed-but-empty case from the guard above, or a
+        # metadata-only capture being upgraded — the new capture (fully built in
+        # the staging dir by now) replaces it atomically-enough: the old dir is
+        # only removed once the replacement is complete.
+        shutil.rmtree(final_out)
     out.rename(final_out)
     return receipt
 

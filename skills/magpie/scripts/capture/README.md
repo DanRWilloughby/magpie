@@ -42,7 +42,9 @@ raw/<slug>/
   receipt.json         tokens, wall time, bytes — what this capture cost
 ```
 
-Captures are atomic (built in a `.partial` sibling, renamed on success — a failed capture leaves nothing) and immutable: re-capturing an existing `raw/<slug>/` refuses rather than overwrites. Re-lens from the raw instead; that's what it's for.
+Captures are atomic (built in a `.partial` sibling, renamed on success — a failed capture leaves nothing) and immutable: re-capturing an existing `raw/<slug>/` refuses rather than overwrites. Re-lens from the raw instead; that's what it's for. One exception: a capture that came back metadata-only (no captions, no key configured) can be re-run — configure a key and the engine upgrades it in place, because there was no captured content to lose.
+
+Audio sources (podcast files and URLs, `.mp3`/`.m4a`/`.wav`…) go through the same pipeline — the engine detects there's no video stream and skips frames automatically. Documents (PDF, slide decks, images) are not media: the engine redirects them to Magpie's document route with a named message instead of dying inside yt-dlp.
 
 ## The one exception to local-first
 
@@ -54,4 +56,4 @@ If you configure a Whisper API key (`GROQ_API_KEY` or `OPENAI_API_KEY`, in your 
 python3 tests/test_capture_logic.py
 ```
 
-33 tests, pure functions only — no network, no ffmpeg.
+41 tests, pure functions only — no network, no ffmpeg.
