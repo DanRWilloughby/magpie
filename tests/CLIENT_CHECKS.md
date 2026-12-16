@@ -46,3 +46,7 @@ Save a mistaken prediction in a disposable home. Ask the second client to review
 ## People and public leads
 
 Try **people sample** offline in both clients. River changed a condition in 2025. The undated review overstates it. Save a batch in a disposable library and open it in the other client. Change one original and confirm only that passage becomes unavailable. Check affected histories before forgetting. Ordinary discover stays local. With a trusted installation, explicitly try **discover live rust**. Compare provider status to actual lead counts and check that no library file changed.
+
+## Boardroom
+
+Try **boardroom sample** in Claude Code and Codex. Check the evidence IDs against each speaker. River's later condition and Kit's choice are distinct. Sage proposes measuring outcomes. The assistant should separate its advice from these statements and suggest a cheap test. Ask an unrelated question, then swap one person for an uncollected name. Unsupported seats must abstain. Confirm the library remains unchanged.

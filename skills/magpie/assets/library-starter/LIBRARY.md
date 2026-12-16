@@ -45,3 +45,7 @@ An explicit save adds a numbered Markdown record in `study/<name>/` with the lea
 ## People
 
 Approved batches under `people/<slug>/` retain dates, source types and line references. The original text stays in the library. Reading checks each reference and separates commentary. Keep publication dates distinct from save times. Before forgetting a source run `people.py affected <slug>` and quarantine the listed histories too. Ordinary search excludes profiles.
+
+## Boardroom
+
+Boardroom reads selected people and checks their original passages for one question. It creates no files. Commentary and passages attributed to multiple selected speakers cannot supply a seat's position.

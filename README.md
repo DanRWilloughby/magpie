@@ -1,4 +1,4 @@
-# Magpie 0.7
+# Magpie 0.8
 
 > *Magpies don't just admire shiny things. They take them home.*
 
@@ -23,6 +23,12 @@ For a real lesson, explain your prediction and say **save lesson**. Use **review
 Try **people sample** to see how River changed their mind about retrying orders. **Collect for NAME** previews passages across saved articles and interviews. Approve the ones to keep, then use **person NAME** to compare dated statements, secondhand accounts and gaps.
 
 **Discover live rust** explicitly sends the public query “rust” to the optional [last30days](https://github.com/mvanhorn/last30days-skill) engine. It requests Hacker News and GitHub in a temporary home without inherited credentials. For live search use Python 3.12+ with last30days v3. Install a trusted copy separately under `~/.agents/skills/last30days` or `~/.claude/skills/last30days`. Search results are leads. Check the original before adding a passage. All other People commands work offline with saved sources.
+
+## Bring three perspectives to one decision
+
+Try `/magpie boardroom sample` or `$magpie boardroom sample`. Three fictional sources disagree about what checkout should do after an order times out. See what each actually said, where it applies and what to test first.
+
+For your own decision, choose at least three saved people and ask **boardroom compare**, **boardroom debate** or **boardroom advice** followed by their names and your question. The local reader checks passages. Your assistant explains the tradeoffs and cites the sources. A seat can stay empty when evidence is missing or unclear. Boardroom runs on demand and saves nothing.
 
 ## Ask about something you saved
 
