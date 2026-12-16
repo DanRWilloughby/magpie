@@ -1,4 +1,4 @@
-# Magpie 0.3
+# Magpie 0.4
 
 > *Magpies don't just admire shiny things. They take them home.*
 
@@ -30,6 +30,14 @@ python3 skills/magpie/scripts/recall/recall.py --library examples "parameters fi
 ```
 
 The reader looks for all query words on a single line of Markdown or plain text under `raw/`, `notes/` and `rivals/`. It skips hidden folders, links, capture metadata and binary documents. It reports unreadable files and returns up to eight passages by default. Use `--limit 20` for more. Add `--report path/to/report.json` for a last30days agent export (schema 1.3). The assistant interprets the results. Search itself runs offline and saves nothing.
+
+## Write from a lesson
+
+Try `/magpie ideas sample` in Claude Code or `$magpie ideas sample` in Codex. Pick an angle and say “brief 2” or “tweet that.” This uses the fictional workshop and keeps your draft in chat.
+
+With your own library, use **ideas** to look across recent captures and an older source. **Brief** turns one angle into a question, supporting evidence, a counterargument and possible openings. **Tweet** works straight from a passage or lesson. Share past headlines or posts in the conversation for a repeat check. Magpie only compares the examples you supply. It never posts for you.
+
+Preview the source selection offline from the checkout with `python3 skills/magpie/scripts/recall/recall.py --library examples --ideas`. The reader returns starting passages. Your assistant reads the surrounding context to develop each idea.
 
 ## Install
 
