@@ -1,4 +1,4 @@
-# Magpie 0.4
+# Magpie 0.5
 
 > *Magpies don't just admire shiny things. They take them home.*
 
@@ -30,6 +30,16 @@ python3 skills/magpie/scripts/recall/recall.py --library examples "parameters fi
 ```
 
 The reader looks for all query words on a single line of Markdown or plain text under `raw/`, `notes/` and `rivals/`. It skips hidden folders, links, capture metadata and binary documents. It reports unreadable files and returns up to eight passages by default. Use `--limit 20` for more. Add `--report path/to/report.json` for a last30days agent export (schema 1.3). The assistant interprets the results. Search itself runs offline and saves nothing.
+
+## What changed since last time?
+
+Try `/magpie revisit sample` in Claude Code or `$magpie revisit sample` in Codex. A fictional service changes its retry policy. A newsletter repeats the old rule and a help page disagrees. Ask whether it is safe to retry an order after fifteen minutes. The sample stays separate from your library.
+
+1. **Follow** “Is a retry after fifteen minutes safe?” Save an answer from your library with its supporting references. Magpie gives you a topic name, such as `retries`.
+2. Save new reading as usual. Ask **revisit retries** to compare with your last saved answer. Ask **topics** to see the names.
+3. Say **save this update** to keep a new version. **Unfollow retries** quarantines the history while preserving the original reading.
+
+This is an on-demand comparison of saved text. It runs no background searches. The reader detects changes in wording. The assistant interprets the evidence and flags unresolved disagreements. [See the library format](LIBRARY.md#following-a-question).
 
 ## Write from a lesson
 

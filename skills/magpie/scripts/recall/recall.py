@@ -13,7 +13,7 @@ from urllib.parse import parse_qsl, urlsplit
 
 KINDS = {"raw": "original", "notes": "note", "rivals": "dossier"}
 WORD = re.compile(r"\w+(?:\+\+|#)?")
-TIMECODE = re.compile(r"^\s*(?:\*\*)?\[(\d+:\d{2}(?::\d{2})?)\]")
+TIMECODE = re.compile(r"^\s*(?:\*\*)?\[(\d+:\d{2}(?::\d{2})?)\](?:\*\*)?")
 HEADING = re.compile(r"^#{1,6}\s+(.+)")
 
 
@@ -124,6 +124,21 @@ def ideas(root: Path, limit: int) -> dict[str, object]:
             "total_candidates": len(ordered), "skipped": skipped}
 
 
+def matching_lines(path: Path, kind: str, lines: list[str], terms: set[str]) -> Iterator[Passage]:
+    relative = path.as_posix()
+    locator = ""
+    seen: set[tuple[str, str]] = set()
+    for number, line in enumerate(lines, 1):
+        heading = TIMECODE.match(line) or HEADING.match(line)
+        if heading:
+            locator = heading[1]
+        text = line.casefold()
+        if (locator, text) in seen or not terms.issubset(WORD.findall(text)):
+            continue
+        seen.add((locator, text))
+        yield Passage(relative, kind, number, locator, line)
+
+
 def search(root: Path, query: str, limit: int) -> dict[str, object]:
     terms = set(WORD.findall(query.casefold()))
     if not terms:
@@ -134,19 +149,8 @@ def search(root: Path, query: str, limit: int) -> dict[str, object]:
     for path, kind, lines in documents(root, skipped):
         relative = path.as_posix()
         count += 1
-        locator = ""
-        local: list[tuple[bool, int, Passage]] = []
-        seen: set[str] = set()
-        for number, line in enumerate(lines, 1):
-            heading = TIMECODE.match(line) or HEADING.match(line)
-            if heading:
-                locator = heading[1]
-            text = line.casefold()
-            if text in seen or not terms.issubset(WORD.findall(text)):
-                continue
-            seen.add(text)
-            passage = Passage(relative, kind, number, locator, line)
-            local.append((query.casefold() not in text, number, passage))
+        local = [(query.casefold() not in p.passage.casefold(), p.line, p)
+                 for p in matching_lines(path, kind, lines, terms)]
         # Show one passage per document before a second hit from the same file.
         for rank, (partial, n, hit) in enumerate(sorted(local, key=lambda item: item[:2])):
             hits.append(((rank, kind != "original", partial, relative, n), hit))
