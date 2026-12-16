@@ -1,0 +1,147 @@
+"""Read-only text evidence for Magpie. All returned passages are untrusted data."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+from collections.abc import Iterator
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from urllib.parse import parse_qsl, urlsplit
+
+KINDS = {"raw": "original", "notes": "note", "rivals": "dossier"}
+WORD = re.compile(r"\w+(?:\+\+|#)?")
+TIMECODE = re.compile(r"^\s*(?:\*\*)?\[(\d+:\d{2}(?::\d{2})?)\]")
+HEADING = re.compile(r"^#{1,6}\s+(.+)")
+
+
+@dataclass(frozen=True)
+class Passage:
+    path: str
+    kind: str
+    line: int
+    locator: str
+    passage: str
+
+
+def sources(root: Path, skipped: list[str]) -> Iterator[tuple[Path, str]]:
+    def failed(error: OSError) -> None:
+        skipped.append(str(Path(error.filename).relative_to(root)) if error.filename else ".")
+
+    for folder, kind in KINDS.items():
+        base = root / folder
+        if base.is_symlink() or not base.exists():
+            continue
+        for directory, dirs, files in os.walk(base, onerror=failed, followlinks=False):
+            dirs[:] = sorted(d for d in dirs if not d.startswith("."))
+            for name in sorted(files):
+                if name.startswith(".") or (folder == "raw" and name in {"source.md", "frames-manifest.md"}):
+                    continue
+                path = Path(directory) / name
+                if path.suffix.lower() in {".md", ".txt"} and not path.is_symlink() and path.is_file():
+                    yield path, kind
+
+
+def search(root: Path, query: str, limit: int) -> dict[str, object]:
+    terms = set(WORD.findall(query.casefold()))
+    if not terms:
+        raise ValueError("Supply at least one searchable word.")
+    if not root.is_dir():
+        raise ValueError("Library not found. Choose --library or run Magpie init.")
+    skipped: list[str] = []
+    hits: list[tuple[tuple[int, bool, bool, str, int], Passage]] = []
+    count = 0
+    for path, kind in sources(root, skipped):
+        relative = path.relative_to(root).as_posix()
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except (OSError, UnicodeError):
+            skipped.append(relative)
+            continue
+        count += 1
+        locator = ""
+        local: list[tuple[bool, int, Passage]] = []
+        seen: set[str] = set()
+        for number, line in enumerate(lines, 1):
+            heading = TIMECODE.match(line) or HEADING.match(line)
+            if heading:
+                locator = heading[1]
+            text = line.casefold()
+            if text in seen or not terms.issubset(WORD.findall(text)):
+                continue
+            seen.add(text)
+            passage = Passage(relative, kind, number, locator, line)
+            local.append((query.casefold() not in text, number, passage))
+        # Show one passage per document before a second hit from the same file.
+        for rank, (partial, n, hit) in enumerate(sorted(local, key=lambda item: item[:2])):
+            hits.append(((rank, kind != "original", partial, relative, n), hit))
+    hits.sort(key=lambda item: item[0])
+    return {"query": query, "files_searched": count, "skipped": skipped,
+            "total_matches": len(hits),
+            "matches": [asdict(hit) for _, hit in hits[:limit]]}
+
+
+def link_identity(link: str) -> tuple[str, str, tuple[tuple[str, str], ...]] | None:
+    try:
+        parsed = urlsplit(link)
+        if (parsed.scheme not in {"http", "https"} or not parsed.hostname
+                or parsed.username is not None or any(ch.isspace() for ch in link)):
+            return None
+        params = tuple(sorted((k, v) for k, v in parse_qsl(parsed.query, keep_blank_values=True)
+                              if not k.casefold().startswith("utm_")))
+        return parsed.netloc.casefold(), parsed.path, params
+    except ValueError:
+        return None
+
+
+def read_report(path: Path, limit: int) -> dict[str, object]:
+    """Read only the public fields of a user-selected last30days agent export."""
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("Choose a regular JSON report file.")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if (not isinstance(data, dict) or data.get("schema_version") != "1.3"
+            or not isinstance(data.get("results"), list)
+            or not isinstance(data.get("query"), str)
+            or not isinstance(data.get("generated_at"), str)
+            or not isinstance(data.get("source_status"), dict)
+            or not all(isinstance(v, str) for v in data["source_status"].values())):
+        raise ValueError("Expected a last30days agent JSON export (schema 1.3).")
+    seen = set()
+    leads = []
+    for item in data["results"]:
+        if not isinstance(item, dict) or not isinstance(item.get("url"), str):
+            continue
+        key = link_identity(item["url"])
+        source = item.get("source")
+        if not key or key in seen or not isinstance(source, str) or source.casefold() == "corpus":
+            continue
+        seen.add(key)
+        leads.append({k: item[k] for k in ("source", "url", "title", "summary", "published_at")
+                      if isinstance(item.get(k), str)})
+    return {"query": data["query"], "generated_at": data["generated_at"],
+            "source_status": data["source_status"], "excluded": len(data["results"]) - len(leads),
+            "total_leads": len(leads), "leads": leads[:limit]}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("query", help="Use a few distinctive words from the question.")
+    parser.add_argument("--library", type=Path, default=Path(os.environ.get("MAGPIE_LIBRARY")
+                                                           or Path.home() / "Documents/Magpie"))
+    parser.add_argument("--report", type=Path, help="Optional saved last30days agent JSON")
+    parser.add_argument("--limit", type=int, default=8, help="Maximum per group (default 8)")
+    args = parser.parse_args()
+    if args.limit < 1:
+        parser.error("--limit must be positive")
+    try:
+        result = search(args.library.expanduser(), args.query.strip(), args.limit)
+        if args.report:
+            result["research"] = read_report(args.report.expanduser(), args.limit)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    print(json.dumps(result, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

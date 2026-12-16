@@ -1,4 +1,4 @@
-# Magpie 0.2
+# Magpie 0.3
 
 > *Magpies don't just admire shiny things. They take them home.*
 
@@ -11,6 +11,25 @@ Magpie fixes that. Everything you feed it lands in a plain-markdown library you 
 **Try it in two minutes.** Download and open the [offline lesson](skills/magpie/assets/lesson.html) in a browser. Predict what happens when two recordings share a destination, check your reasoning and take a writing idea away. It uses invented material and needs no account.
 
 The existing skill name `magpie`, configuration variables and library location stay the same.
+
+## Ask about something you saved
+
+**Try it before saving anything.** Run `/magpie teach sample` in Claude Code or `$magpie teach sample` in Codex. A fictional workshop explains how to retry a request without placing the same order twice. The assistant asks what you think happens when one detail changes. The sample never reads your personal library.
+
+Use `/magpie` in Claude Code or `$magpie` in Codex. Try these after saving a talk.
+
+- **Ask** “Which two files did the speaker say I need to run the model? Show the timestamp.”
+- **Teach** “Explain the parameters file so I can follow a developer conversation.” You can also paste a phrase directly. Predict the outcome, then explain it back in your own words.
+- **Quiz** “Give me a different situation where that matters.” The assistant waits for your answer before giving feedback.
+- **Discover** “Compare what I saved about inference with this last30days report.” Give it the path to a saved agent JSON file. Results stay separate from your reading. No automatic search or import.
+
+To try retrieval without installing, run this from the checkout. Look for the passage at **1:32** in the example transcript.
+
+```bash
+python3 skills/magpie/scripts/recall/recall.py --library examples "parameters file"
+```
+
+The reader looks for all query words on a single line of Markdown or plain text under `raw/`, `notes/` and `rivals/`. It skips hidden folders, links, capture metadata and binary documents. It reports unreadable files and returns up to eight passages by default. Use `--limit 20` for more. Add `--report path/to/report.json` for a last30days agent export (schema 1.3). The assistant interprets the results. Search itself runs offline and saves nothing.
 
 ## Install
 
