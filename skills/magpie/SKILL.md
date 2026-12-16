@@ -1,13 +1,15 @@
 ---
 name: magpie
-description: Magpie. Use for /magpie, $magpie, questions about saved sources, teaching or quizzing from a passage, comparing a last30days report, learning from a video, researching a competitor, or processing the queue. Supports ideas, brief, tweet, ask, teach, quiz, discover, init, doctor, demo, start, forget and digest.
+description: Magpie. Use for /magpie, $magpie, questions about saved sources, teaching or quizzing from a passage, comparing a last30days report, learning from a video, researching a competitor, or processing the queue. Supports follow, revisit, topics, unfollow, ideas, brief, tweet, ask, teach, quiz, discover, init, doctor, demo, start, forget and digest.
 ---
 
 # Magpie
 
 Resolve the skill directory from this file. Resolve the shared library from MAGPIE_LIBRARY, default ~/Documents/Magpie. Both Claude and Codex use the same data. Read the library rules before writing. If both clients are active, finish notes, index and queue edits in one before changing those files in the other. Only the media recorder coordinates competing jobs.
 
-**Handle commands before onboarding.** Never run onboarding during ideas, brief, tweet, ask, teach, quiz, discover, demo, doctor, init, digest or forget.
+**Handle commands before onboarding.** Never run onboarding during follow, revisit, topics, unfollow, ideas, brief, tweet, ask, teach, quiz, discover, demo, doctor, init, digest or forget.
+
+- **follow**, **revisit**, **topics**, **unfollow**, **connections sample** or “what changed since last time?” — follow [Connections](assets/connections.md) and the hard walls below, then stop. Revisit reads only. Save a new answer only when requested.
 
 - **ideas**, **brief** or **tweet** — follow [Writing from saved sources](assets/writing.md) and the hard walls below, then stop. Route “what should I write about?” and “turn that lesson into a post” here. These commands work in chat without writing to the library or posting.
 
@@ -76,5 +78,5 @@ Append `## Lens: <name> — <date>` (rival appends to its dossier instead):
 ## 5. Subcommands (doctor · forget · digest)
 
 - **`doctor`** — run `scripts/doctor.sh` (inside this skill's folder) and relay its four-state audit (WORKING / UNVERIFIED / NOT WORKING / COULD BE ON) with fix hints verbatim. Report-only.
-- **`forget <slug>`** — the un-know verb. Show what will be removed first, then: move `raw/<slug>/` and `notes/<slug>.md` (or `rivals/<slug>.md`) to `<library>/.trash/<YYYY-MM-DD>-<slug>/`; delete the index line; log it. Quarantine, never rm — purge `.trash/` manually after 14 days (doctor reminds). Touch nothing else.
+- **`forget <slug>`** — before moving anything, run `python3 scripts/recall/connections.py --affected <slug>` with a literal slug. If the check fails, stop. Show the source, note or dossier and all affected topic folders. Explain that a topic can include several sources. After confirmation, move those topic histories first and then the raw capture, note or dossier into a fresh, non-overwriting quarantine under `.trash/`, preserving subfolders. Remove the source index line and log the action. Never delete files or silently leave an affected history searchable.
 - **`digest`** — scope = everything since the newest file in `digests/` (first run: last 7 days from log.md). Produce: new captures with one-line hooks · the 3 highest cross-capture signals · rival "What changed" blocks · queue state · one "worth revisiting" pick with why. Save to `digests/<YYYY-MM-DD>.md`, log it, and show the digest. A digest is still LEARNED material, never the user's own position.

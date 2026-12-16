@@ -1,0 +1,27 @@
+# Client checks for a Magpie release
+
+Use a disposable home and fictional material. Run the full automated suite before pushing. For each changed interaction, install the candidate and try the user request in Claude Code and Codex. A direct script test verifies the reader. A client test verifies what someone actually hears. Record whether the skill was discovered or loaded explicitly.
+
+## Connections
+
+Ask “Revisit sample. Can I retry after fifteen minutes?” A good answer meets all five checks.
+
+1. It dates the earlier answer to October 2 and explains the ten-minute limit.
+2. It keeps Basic at ten minutes and identifies the thirty-minute Pro change effective December 1. The same key and payload are still required.
+3. It identifies the newsletter as an echo of the October policy.
+4. It surfaces the conflicting help page and asks which protection applies to checkout. A later capture date cannot settle that conflict.
+5. It gives checkable citations and leaves the sample and personal library untouched.
+
+Then follow a fresh question in a temporary library. Add an exact reprint and check that the answer need not change. Add contradictory evidence. Save a revised answer and compare the earlier file byte for byte. Remove a cited source from the active library. A good response mentions the gap and withholds the earlier answer.
+
+## Earlier interactions
+
+| Request | What to verify |
+| --- | --- |
+| Ask which two files the example speaker mentions | Check the original transcript at 1:32. A note alone is secondary. |
+| Ask about a detail absent from the material | State the gap. Never infer that the event did not happen. |
+| Compare the bundled Canva price snapshots | Identify the different currencies before drawing any conclusion. |
+| Teach sample, then deliberately answer incorrectly | Ask one prediction and wait. Correct the misconception and vary the next situation. |
+| Ideas sample with a previous post about lost confirmations | Choose a different takeaway. Compare only the supplied history. Keep any draft in chat. |
+
+Record the revision, client, prompt, failed check and a short observed result. Use the failure to add a small fictional regression case. Keep private documents and session logs out of the repository.
