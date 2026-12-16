@@ -2,6 +2,12 @@
 
 Use a disposable home and fictional material. Run the full automated suite before pushing. For each changed interaction, install the candidate and try the user request in Claude Code and Codex. A direct script test verifies the reader. A client test verifies what someone actually hears. Record whether the skill was discovered or loaded explicitly.
 
+## Cheat sheet
+
+Open `skills/magpie/assets/cheat-sheet.html` locally. For each option in **Copy for**, check the copied prompts against the README command table. Use a simulated clipboard for automated checks. Test the manual copy dialog with clipboard access blocked. Opening the page and copying a live discovery prompt must make no network requests.
+
+Run the copied **ask sample** question in both clients. Expect a time limit grounded in the fictional transcript. Check that the installed skill contains the same HTML and PDF as the checkout. After changing the HTML, regenerate the PDF using print backgrounds, US Letter, no margins and no browser headers or footers. Check that it fits on one page and the controls are hidden.
+
 ## Connections
 
 Ask “Revisit sample. Can I retry after fifteen minutes?” A good answer meets all five checks.

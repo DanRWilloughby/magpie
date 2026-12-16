@@ -5,6 +5,10 @@ description: Magpie. Use for /magpie, $magpie, questions about saved sources, te
 
 # Magpie
 
+[Interactive cheat sheet](assets/cheat-sheet.html) · [Printable PDF](assets/cheat-sheet.pdf)
+
+Open the HTML locally in a browser. Both guides work without a library.
+
 Resolve the skill directory from this file. Resolve the shared library from MAGPIE_LIBRARY, default ~/Documents/Magpie. Both Claude and Codex use the same data. Read the library rules before writing. If both clients are active, finish notes, index and queue edits in one before changing those files in the other. Only the media recorder coordinates competing jobs.
 
 **Handle commands before onboarding.** Never run onboarding during boardroom, people, person, collect for, retire person, discover live, save lesson, review, retire lesson, follow, revisit, topics, unfollow, ideas, brief, tweet, ask, teach, quiz, discover, demo, doctor, init, digest or forget.
