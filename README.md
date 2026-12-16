@@ -1,4 +1,4 @@
-# Magpie 0.5.1
+# Magpie 0.6
 
 > *Magpies don't just admire shiny things. They take them home.*
 
@@ -11,6 +11,12 @@ Magpie fixes that. Everything you feed it lands in a plain-markdown library you 
 **Try it in two minutes.** Download and open the [offline lesson](skills/magpie/assets/lesson.html) in a browser. Predict what happens when two recordings share a destination, check your reasoning and take a writing idea away. It uses invented material and needs no account.
 
 The existing skill name `magpie`, configuration variables and library location stay the same.
+
+## Revisit something you learned
+
+Try `/magpie review sample` or `$magpie review sample`. The fictional example asks you to apply a retry rule to a booking.
+
+For a real lesson, explain your prediction and say **save lesson**. Use **review** later to see which concepts need practice. Pick one and answer a new question before seeing earlier feedback. Say **save this attempt** to keep it. Each saved attempt gets a separate Markdown file. Review runs on demand. There are no automatic reminders.
 
 ## Ask about something you saved
 

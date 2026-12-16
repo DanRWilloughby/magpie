@@ -91,17 +91,21 @@ def list_topics(topics: Path, affected: str | None) -> list[str]:
 
 
 def publish(folder: Path, number: int, record: Record) -> Path:
-    folder.mkdir(parents=True, exist_ok=True)
-    if folder.is_symlink() or folder.parent.is_symlink():
-        raise ValueError("Refusing linked topic history.")
     data = asdict(record)
     answer = data.pop("answer")
     body = f"# {record.question}\n\nSaved {record.saved_at} · Learned from the library\n\n{answer}"
+    return write_entry(folder, number, body + MARKER + json.dumps(data, indent=2) + END)
+
+
+def write_entry(folder: Path, number: int, text: str) -> Path:
+    if folder.is_symlink() or folder.parent.is_symlink():
+        raise ValueError("Refusing linked history.")
+    folder.mkdir(parents=True, exist_ok=True)
     target = folder / f"{number:06}.md"
     # Publish complete bytes without overwriting another client's answer.
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
         stage = Path(tmp) / "entry"
-        stage.write_text(body + MARKER + json.dumps(data, indent=2) + END, encoding="utf-8")
+        stage.write_text(text, encoding="utf-8")
         try:
             os.link(stage, target)
         except FileExistsError as exc:
