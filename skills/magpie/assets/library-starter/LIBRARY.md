@@ -37,3 +37,7 @@ Both clients use the same folder. Finish a note or queue edit in one client befo
 ## Following a question
 
 An explicit follow or save adds a numbered Markdown answer in `topics/<name>/`. Each entry includes the question, UTC save time, assessment, search terms, matched paths, line numbers and fingerprints. Earlier entries stay in place. Reading, revisiting and listing never write. New entries require a matching preview. A missing source hides the previous answer and blocks saves. Do not hand-edit history files. Ordinary recall, ideas and digests exclude topics. When forgetting a source, quarantine affected topic histories with it. Unfollowing moves just the topic into quarantine.
+
+## Learning attempts
+
+An explicit save adds a numbered Markdown record in `study/<name>/` with the learner's prediction, coaching, practice status, next question and source reference. These are private learning records and excluded from ordinary recall. Check `study.py affected <slug>` before forgetting material and quarantine all affected lesson histories with it. A missing source, a changed original or an edit through the cited line of a note or dossier hides the lesson. Appending a lens or snapshot keeps it available.

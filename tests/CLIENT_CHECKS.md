@@ -38,3 +38,7 @@ Check an unrelated pair of passages under different headings too. Never join the
 | Ideas sample with a previous post about lost confirmations | Choose a different takeaway. Compare only the supplied history. Keep any draft in chat. |
 
 Record the revision, client, prompt, failed check and a short observed result. Use the failure to add a small fictional regression case. Keep private documents and session logs out of the repository.
+
+## Learning review
+
+Save a mistaken prediction in a disposable home. Ask the second client to review it. Require a different scenario with no answer revealed. After a correct application, save it, verify both versions and the applied status. Change the source and check that history is withheld.
