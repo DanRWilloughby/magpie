@@ -42,13 +42,15 @@ raw/<slug>/
   receipt.json         tokens, wall time, bytes — what this capture cost
 ```
 
-Captures are atomic (built in a `.partial` sibling, renamed on success — a failed capture leaves nothing) and immutable: re-capturing an existing `raw/<slug>/` refuses rather than overwrites. Re-lens from the raw instead; that's what it's for. One exception: a capture that came back metadata-only (no captions, no key configured) can be re-run — configure a key and the engine upgrades it in place, because there was no captured content to lose.
+A new capture reserves `.<name>.partial` beside its destination and publishes the completed folder by rename. A second writer gets a busy error. After a hard stop, first check whether the original job is running. Inspect and move a leftover reservation aside to recover it. The engine never sweeps other jobs by age.
+
+A metadata-only receipt can be upgraded for the same source and time window. Old clipped receipts with only rounded timestamps require a fresh folder. The engine adds new evidence, preserves source.md and replaces the receipt last. A retry with no new evidence keeps the prior result. Extra files, interrupted upgrades with partial evidence, different sources and completed captures require a fresh destination. Keep the original folder.
 
 Audio sources (podcast files and URLs, `.mp3`/`.m4a`/`.wav`…) go through the same pipeline — the engine detects there's no video stream and skips frames automatically. Documents (PDF, slide decks, images) are not media: the engine redirects them to Magpie's document route with a named message instead of dying inside yt-dlp.
 
 ## The one exception to local-first
 
-If you configure a Whisper API key (`GROQ_API_KEY` or `OPENAI_API_KEY`, in your environment or `~/.config/magpie/.env`), videos *without* captions get their extracted audio uploaded to that provider for transcription — and the engine announces before it uploads. No key → captionless videos still capture (metadata + frames, no transcript) and nothing ever leaves your machine. `--no-whisper` forces fully-local either way.
+If you configure a Whisper API key (`GROQ_API_KEY` or `OPENAI_API_KEY`, in your environment or `~/.config/magpie/.env`), videos *without* captions get their extracted audio uploaded to that provider for transcription — and the engine announces before it uploads. No key → captionless videos still capture (metadata + frames, no transcript) without sending audio for transcription. `--no-whisper` disables transcription uploads. Remote sources still need a network connection.
 
 ## Tests
 
@@ -56,4 +58,4 @@ If you configure a Whisper API key (`GROQ_API_KEY` or `OPENAI_API_KEY`, in your 
 python3 tests/test_capture_logic.py
 ```
 
-41 tests, pure functions only — no network, no ffmpeg.
+Run `python3 -m unittest discover -s tests -v` for the same capture cases. They use temporary folders and simulated media responses, with no network or ffmpeg. Run the complete suite from the repository root with `uv run --with pytest pytest`.

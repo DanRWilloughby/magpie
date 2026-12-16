@@ -1,38 +1,58 @@
 #!/usr/bin/env bash
-# Magpie installer. Idempotent. Your library DATA (notes, raw, queue,
-# log, index, profile, voice) is never overwritten; LIBRARY.md is app documentation
-# and is refreshed on every install.
-set -e
-HERE="$(cd "$(dirname "$0")" && pwd)"
-LIB="${MAGPIE_LIBRARY:-$HOME/Documents/Magpie}"
+# Install the skill locally. With no arguments keep the original Claude target.
+set -eu
+here="$(cd "$(dirname "$0")" && pwd)"
+skill="$here/skills/magpie"
+library="${MAGPIE_LIBRARY:-$HOME/Documents/Magpie}"
+case "$#:${1:-}:${2:-}" in
+  0::|2:--client:claude) clients=(.claude) ;;
+  2:--client:codex) clients=(.agents) ;;
+  2:--client:both) clients=(.claude .agents) ;;
+  *) echo "Usage: ./install.sh [--client claude|codex|both]" >&2; exit 2 ;;
+esac
 
-echo "Magpie installer"
-echo "  skill  → ~/.claude/skills/magpie"
-echo "  library→ $LIB"
-echo
-
-# 1. Skill (replaced on reinstall — the skill is code, the library is data).
-#    Copy → validate → swap, so a failed copy never leaves you without a working install.
-mkdir -p "$HOME/.claude/skills"
-NEW="$HOME/.claude/skills/.magpie.new.$$"
-rm -rf "$NEW"
-cp -R "$HERE/skills/magpie" "$NEW"
-find "$NEW" -name __pycache__ -type d -exec rm -rf {} + 2>/dev/null || true
-test -f "$NEW/SKILL.md" && test -f "$NEW/scripts/capture/capture.py" && test -f "$NEW/scripts/doctor.sh"   || { echo "install failed: package incomplete"; rm -rf "$NEW"; exit 1; }
-chmod +x "$NEW/scripts/doctor.sh"
-rm -rf "$HOME/.claude/skills/magpie"
-mv "$NEW" "$HOME/.claude/skills/magpie"
-echo "✓ skill installed"
-
-# 2. Library (created if missing; your data files are never overwritten —
-#    LIBRARY.md is documentation and IS refreshed each install)
-mkdir -p "$LIB/raw" "$LIB/notes" "$LIB/rivals" "$LIB/digests"
-for f in CLAUDE.md index.md queue.md log.md; do
-  if [ ! -f "$LIB/$f" ]; then cp "$HERE/library-starter/$f" "$LIB/$f"; fi
+for file in SKILL.md scripts/capture/capture.py scripts/doctor.sh scripts/init.sh; do
+  test -f "$skill/$file" || { echo "Missing package file: $file" >&2; exit 1; }
 done
-if [ ! -f "$LIB/voice.md" ]; then cp "$HERE/skills/magpie/assets/voice-template.md" "$LIB/voice.md"; fi
-cp "$HERE/LIBRARY.md" "$LIB/LIBRARY.md"
-echo "✓ library ready at $LIB"
+for client in "${clients[@]}"; do
+  dest="$HOME/$client/skills/magpie"
+  if [[ -L "$dest" || ( -e "$dest" && ! -f "$dest/SKILL.md" ) ]]; then
+    echo "Check the existing skill at $dest. Linked or unrelated paths are left alone." >&2
+    exit 1
+  fi
+  python3 - "$library" "$dest" <<'PY'
+import sys
+from pathlib import Path
+library, skill = (Path(p).resolve() for p in sys.argv[1:])
+if library == skill or skill in library.parents or library in skill.parents:
+    sys.exit("Choose a MAGPIE_LIBRARY separate from your installed skill.")
+PY
+done
 
-echo
-echo "Done. Restart Claude Code, then say:  /magpie doctor   and then   /magpie start"
+bash "$skill/scripts/init.sh"
+for client in "${clients[@]}"; do
+  root="$HOME/$client"
+  dest="$root/skills/magpie"
+  mkdir -p "$root/skills"
+  staging=$(mktemp -d "$root/.magpie-install.XXXXXX")
+  python3 - "$skill" "$staging/new" <<'PY'
+import shutil
+import sys
+shutil.copytree(sys.argv[1], sys.argv[2],
+                ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"))
+PY
+  if [[ -e "$dest" ]]; then
+    mv "$dest" "$staging/previous"
+  fi
+  if ! mv "$staging/new" "$dest"; then
+    if [[ -d "$staging/previous" ]]; then mv "$staging/previous" "$dest"; fi
+    exit 1
+  fi
+  if [[ -d "$staging/previous" ]]; then
+    echo "Previous skill saved at $staging/previous"
+  else
+    rmdir "$staging"
+  fi
+  echo "Installed $dest"
+done
+echo 'Restart your client. Ask Magpie to run doctor or try the offline demo.'

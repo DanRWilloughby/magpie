@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two recordings, one folder · Magpie</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#161410;--dim:#605a4f;--paper:#f6f4ee;--gold:#9a7410;--rule:#cfc9ba;--mono:12px/1.5 ui-monospace,Menlo,monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+main{max-width:1050px;margin:auto;padding:clamp(20px,5vw,68px)}
+header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header{border-bottom:2px solid;padding-bottom:16px}
+strong.brand{font:700 25px Georgia,serif;letter-spacing:-.04em;white-space:nowrap}
+small,footer,.label{font:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.04;letter-spacing:-.038em;text-wrap:balance}
+h1{font-size:clamp(46px,7vw,82px);margin:44px 0 22px}
+h2{font-size:clamp(27px,3vw,36px);margin:0 0 18px}
+p{margin:0 0 20px;max-width:64ch}
+.lead{font-size:clamp(17px,2vw,21px)}
+em{color:#795a0c}
+.grid{display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(24px,5vw,65px);margin:38px 0;align-items:start}
+aside{background:#fffefa;padding:24px;border:1px solid var(--ink);box-shadow:5px 5px var(--ink)}
+.row{font:14px/1.5 ui-monospace,Menlo,monospace;border-top:1px dashed var(--rule);margin-top:18px;padding-top:16px}
+time{color:var(--dim);font:var(--mono)}
+code{font:14px ui-monospace,Menlo,monospace;background:#ebe5d6;padding:1px 4px;overflow-wrap:anywhere}
+.trace{border-top:3px solid var(--gold);padding-top:12px}
+.bar{margin:10px 0 14px;height:8px;background:#e8e4d9}
+.bar span{display:block;background:var(--ink);height:100%;width:65%}
+.bar .short{width:0}
+.caption{font-size:14px;color:var(--dim)}
+button{display:flex;text-align:left;align-items:baseline;gap:14px;background:none;color:inherit;font:inherit;width:100%;cursor:pointer;border:none;border-top:1px solid var(--rule);padding:15px 6px}
+button b{font:var(--mono);color:#725300}
+button:last-of-type{border-bottom:1px solid var(--rule)}
+button:hover,summary:hover{background:#ede7d6}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+button[aria-pressed=true] b{color:#f4cf72}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#result{margin-top:18px;border-left:3px solid var(--gold);padding-left:15px}
+#result:empty{display:none}
+details,footer{border-top:1px solid var(--ink)}
+summary{font:600 18px/1.5 system-ui;cursor:pointer;padding:18px 0}
+details div{padding:8px 0 18px}
+blockquote{font:24px/1.35 Georgia,serif;margin:0 0 22px;max-width:48ch}
+footer{padding:16px 0;flex-wrap:wrap}
+::selection{background:#efdb97}
+@media(max-width:720px){.grid{grid-template-columns:1fr;margin:24px 0}header small{text-align:right}h1{margin-top:28px}aside{padding:16px}.row{margin-top:12px;padding-top:10px}}
+</style>
+<main>
+<header><strong class="brand">Magpie</strong><small>Field lesson 01 · Engineering</small></header>
+<h1>Two recordings.<br><em>One folder.</em></h1>
+<p class="lead">You’re saving an interview. Halfway through, a teammate tries to save a different recording to the same folder. The second file is much shorter.</p>
+<div class="grid">
+<aside aria-label="Fictional capture log">
+<div class="trace label">Capture log · example</div>
+<div class="row"><strong>Interview.wav</strong><time>09:41:02</time></div>
+<div class="bar"><span></span></div>
+<div class="caption">Writing to <code>raw/friday</code></div>
+<div class="row"><strong>Recap.wav</strong><time>09:41:05</time></div>
+<div class="bar"><span class="short"></span></div>
+<div class="caption">Requested <code>raw/friday</code></div>
+</aside>
+<section aria-labelledby="question">
+<h2 id="question">What should the second job do?</h2>
+<button aria-pressed="false"><b>A</b>Finish first and keep the folder.</button>
+<button aria-pressed="false"><b>B</b>Stop and leave the first job alone.</button>
+<button aria-pressed="false"><b>C</b>Write both files and sort it out later.</button>
+<div id="result" role="status"></div>
+</section>
+</div>
+<section id="after" hidden>
+<details open><summary>What happened under the hood?</summary><div>
+<p>When the result depends on which job happens to finish first, you have a <strong>race condition</strong>. Checking for an empty folder and then starting work leaves a gap. Two jobs can both see “empty.”</p>
+<p>Magpie asks the filesystem to create <code>.friday.partial</code> in one step. Only one writer can succeed. The other gets a clear warning and can choose a new destination. The first writer publishes its finished folder before giving up its reservation.</p>
+<p><strong>Try it in your next technical conversation.</strong> Ask “What stops both jobs from claiming the same work at the same time?”</p>
+</div></details>
+<details><summary>Turn this into a writing brief</summary><div>
+<p class="label">Angle · A question a founder can ask</p>
+<blockquote>“Is this folder empty?” sounds like a sensible check. The trouble starts when two jobs ask at the same time.</blockquote>
+<p><strong>Evidence.</strong> Use the invented recordings above. Walk through the gap between checking and writing. In the capture test, a second job tries to take the folder while the first is fetching captions. The second stops and the first finishes.</p>
+<p><strong>Question for you.</strong> Have you ever seen two people claim the same task? If so, what would have prevented it?</p>
+<p class="label">Short post · draft</p>
+<p>Two jobs check whether a folder is empty. Both get a yes. Both start writing. That’s a race condition. A useful question for a developer is “Can checking and claiming happen in one step?”</p>
+</div></details>
+</section>
+<footer><span>Magpie · 0.2</span><span>Fictional example · Works offline</span></footer>
+</main>
+<script>
+const answers = [
+  "The short job could overwrite work already in progress. The first writer keeps its reservation, even when it takes longer.",
+  "Exactly. The interview keeps the folder. The recap can use a different one.",
+  "Both jobs would write files with the same names. A transcript could end up beside the wrong recording’s source note. The second job should stop."
+];
+const options = document.querySelectorAll("button");
+options.forEach((button, index) => button.addEventListener("click", () => {
+  options.forEach(option => option.setAttribute("aria-pressed", String(option === button)));
+  document.getElementById("result").textContent = answers[index];
+  document.getElementById("after").hidden = false;
+}));
+</script>
+</html>
