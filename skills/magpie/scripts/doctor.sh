@@ -11,7 +11,7 @@ unv()   { printf '  [UNVERIFIED]   %s\n' "$1"; }
 bad()   { printf '  [NOT WORKING]  %s — fix: %s\n' "$1" "$2"; }
 could() { printf '  [COULD BE ON]  %s — %s\n' "$1" "$2"; }
 
-echo "magpie doctor — $(date +%Y-%m-%d)"
+echo "Magpie doctor — $(date +%Y-%m-%d)"
 echo
 echo "Core dependencies"
 command -v yt-dlp >/dev/null 2>&1 && ok "yt-dlp ($(yt-dlp --version 2>/dev/null))" || bad "yt-dlp (video capture)" "brew install yt-dlp  (or pipx install yt-dlp)"
@@ -27,8 +27,8 @@ if [ -d "$LIB" ]; then
   for d in raw notes rivals digests; do
     [ -d "$LIB/$d" ] && ok "$d/" || could "$d/" "created on first use"
   done
-  for f in index.md queue.md log.md CLAUDE.md; do
-    [ -f "$LIB/$f" ] && ok "$f" || bad "$f" "missing — re-run install.sh or recreate from LIBRARY.md"
+  for f in index.md queue.md log.md CLAUDE.md AGENTS.md LIBRARY.md; do
+    [ -f "$LIB/$f" ] && ok "$f" || bad "$f" "missing — ask Magpie to run init"
   done
   QN=$(grep -c '^\s*[-*]' "$LIB/queue.md" 2>/dev/null); QN=${QN:-0}
   echo "  [INFO]         queue: ${QN} item(s) pending"
@@ -37,7 +37,7 @@ if [ -d "$LIB" ]; then
   TRASH_N=$(find "$LIB/.trash" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | wc -l | tr -d ' ')
   [ "${TRASH_N:-0}" -gt 0 ] && echo "  [INFO]         .trash: ${TRASH_N} quarantined item(s) — purge those older than 14 days"
 else
-  bad "library root: $LIB" "run install.sh, or set MAGPIE_LIBRARY to your library path"
+  bad "library root: $LIB" "ask Magpie to run init, or set MAGPIE_LIBRARY to an existing library"
 fi
 
 echo

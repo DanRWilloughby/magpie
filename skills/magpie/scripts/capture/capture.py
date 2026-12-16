@@ -24,21 +24,24 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import sys
 import tempfile
 import time
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import media  # noqa: E402
-import transcribe  # noqa: E402
-from transcribe import cues_to_markdown, fmt_ts, parse_ts, parse_vtt  # noqa: E402
+import media
+import transcribe
+from transcribe import cues_to_markdown, fmt_ts, parse_ts, parse_vtt
 
 # ---------------------------------------------------------------- receipt math
 
+Receipt = dict[str, Any]
 VISION_TOKENS_PER_PX = 1 / 750  # Claude vision: ~ (w*h)/750 tokens per image
 CHARS_PER_TOKEN = 4
 
@@ -59,105 +62,140 @@ def slugify(title: str, max_len: int = 60) -> str:
 
 # ---------------------------------------------------------------- pipeline
 
-STALE_PARTIAL_AGE_S = 24 * 3600
+def _metadata_receipt(capture_dir: Path) -> Receipt | None:
+    path = capture_dir / "receipt.json"
+    if path.is_symlink() or not path.is_file():
+        return None
+    try:
+        receipt = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+    if not isinstance(receipt, dict):
+        return None
+    transcript, frames = receipt.get("transcript"), receipt.get("frames")
+    if (isinstance(transcript, dict) and transcript.get("method") == "none"
+            and isinstance(frames, dict) and type(frames.get("kept")) is int
+            and frames["kept"] == 0):
+        return receipt
+    return None
 
 
 def is_upgradeable_capture(capture_dir: Path) -> bool:
-    """True when an existing capture is metadata-only (no transcript, no frames)
-    — the shape a captionless source leaves behind when no Whisper key was
-    configured. Such a capture may be REDONE (configure a key, re-run) without
-    violating raw-immutability: there is no captured content to lose. A missing
-    or unreadable receipt means we can't prove that, so: not upgradeable."""
-    try:
-        receipt = json.loads((capture_dir / "receipt.json").read_text())
-    except (OSError, ValueError):
-        return False
-    transcript = receipt.get("transcript") or {}
-    frames = receipt.get("frames") or {}
-    return transcript.get("method") == "none" and not frames.get("kept")
+    """Only the receipt shape. Publication also checks the source and actual files."""
+    return _metadata_receipt(capture_dir) is not None
 
 
-def _cleanup_partials(parent: Path, own: Path | None) -> None:
-    """Remove this run's staging dir plus genuinely stale ones from crashed runs.
-    Sibling captures may be mid-flight in the same parent (concurrent runs share
-    the library's raw/) — never touch a fresh partial that isn't ours."""
-    if own is not None:
-        shutil.rmtree(own, ignore_errors=True)
-    if not parent.exists():
-        return
-    now = time.time()
-    for p in parent.glob(".*.partial"):
-        if p == own:
+def _publish_evidence(out: Path, dest: Path) -> None:
+    # The staging folder is on the same filesystem. Linking a regular file
+    # fails if a reader created that name after the final directory check.
+    for name in ("source.md", "transcript.md", "frames-manifest.md"):
+        if name == "source.md" and (dest / name).exists():
             continue
-        try:
-            stale = now - p.stat().st_mtime > STALE_PARTIAL_AGE_S
-        except OSError:
+        if (out / name).is_file():
+            os.link(out / name, dest / name)
+    if (out / "frames").is_dir():
+        (out / "frames").rename(dest / "frames")
+    (out / "receipt.json").replace(dest / "receipt.json")
+
+
+def _existing(dest: Path, source: str, window: str | None,
+              start: float | None, end: float | None) -> Receipt | None:
+    if dest.is_symlink():
+        raise RuntimeError(f"Refusing a linked capture folder: {dest}")
+    if not dest.exists() or not any(dest.iterdir()):
+        return None
+    previous = _metadata_receipt(dest)
+    if previous is None:
+        raise RuntimeError(f"{dest} already contains a capture. Use a new --out folder.")
+    # Legacy whole-source captures have no bounds. Old clipped captures
+    # only stored rounded text and cannot prove an exact match.
+    if (previous.get("source") != source or previous.get("window") != window
+            or previous.get("start_s") != start or previous.get("end_s") != end):
+        raise RuntimeError("Different source or time window. Choose a new --out folder.")
+    for path in dest.iterdir():
+        if path.is_symlink():
+            raise RuntimeError(f"Linked file in {dest}. Choose a new --out folder.")
+        if path.name in {"receipt.json", "source.md"} and path.is_file():
             continue
-        if stale:
-            shutil.rmtree(p, ignore_errors=True)
+        if path.name == "frames" and path.is_dir() and not any(path.iterdir()):
+            continue
+        raise RuntimeError(f"Found additional material in {dest}. Use a new --out folder.")
+    return previous
 
 
 def capture(source: str, detail: str = "standard", transcript_only: bool = False,
             start: float | None = None, end: float | None = None,
             out_dir: Path | None = None, slug: str | None = None,
-            allow_whisper: bool = True, quiet: bool = False) -> dict:
-    state: dict = {}
-    try:
-        return _capture(source, detail=detail, transcript_only=transcript_only,
-                        start=start, end=end, out_dir=out_dir, slug=slug,
-                        allow_whisper=allow_whisper, quiet=quiet, _state=state)
-    finally:
-        # never leave OUR hidden partial behind, success or failure
-        base = out_dir or (Path.cwd() / "magpie-capture")
-        parent = base.parent if out_dir else base
-        _cleanup_partials(parent, state.get("partial"))
-
-
-def _capture(source: str, detail: str = "standard", transcript_only: bool = False,
-             start: float | None = None, end: float | None = None,
-             out_dir: Path | None = None, slug: str | None = None,
-             allow_whisper: bool = True, quiet: bool = False,
-             _state: dict | None = None) -> dict:
+            allow_whisper: bool = True, quiet: bool = False) -> Receipt:
     t0 = time.time()
-    log = (lambda *a: None) if quiet else (lambda *a: print(*a, file=sys.stderr))
-
-    log(f"▸ probing {source}")
+    if not quiet:
+        print(f"▸ probing {source}", file=sys.stderr)
     info = media.probe(source)
     slug = slug or slugify(info.title)
-    final_out = out_dir or (Path.cwd() / "magpie-capture" / slug)
-    if final_out.exists() and any(final_out.iterdir()):
-        if is_upgradeable_capture(final_out):
-            log("▸ existing capture is metadata-only (no transcript, no frames) — upgrading it")
+    if slug in {".", ".."} or Path(slug).name != slug:
+        raise ValueError("Use a single folder name for --slug")
+    dest = out_dir or (Path.cwd() / "magpie-capture" / slug)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    # mkdir awards one writer the slot. A failed contender never enters finally.
+    # Keep the reservation around the rename, so cleanup cannot hit the next writer.
+    slot = dest.parent / f".{dest.name}.partial"
+    try:
+        slot.mkdir()
+    except FileExistsError as exc:
+        raise RuntimeError(f"Capture in progress or interrupted at {slot}. "
+                           "Check for a running job before moving this folder aside.") from exc
+    try:
+        window = None
+        if start is not None or end is not None:
+            window = f"{fmt_ts(start or 0)}–{fmt_ts(end or info.duration_s)}"
+        previous = _existing(dest, info.url, window, start, end)
+        out = slot / "capture"
+        out.mkdir()
+        receipt = _capture(info, out, dest, slug, detail, transcript_only,
+                           start, end, window, allow_whisper, quiet, t0)
+        # A reader may have added files while the fetch was in flight.
+        if _existing(dest, info.url, window, start, end) != previous:
+            raise RuntimeError("Destination changed during capture. Check it before retrying.")
+        if previous is None:
+            out.rename(dest)
+        elif not receipt["transcript"]["chars"] and not receipt["frames"]["kept"]:
+            if not quiet:
+                print("▸ no new evidence, kept the original capture", file=sys.stderr)
+            return previous
         else:
-            raise RuntimeError(
-                f"{final_out} already contains a capture — raw captures are immutable. "
-                "Use --slug/--out for a new capture, or remove the directory deliberately.")
-    # Build in a hidden sibling and rename into place at the end, so an
-    # interrupted capture never leaves a partial dir that looks like a real one.
-    out = final_out.parent / f".{final_out.name}.partial"
-    if _state is not None:
-        _state["partial"] = out
-    if out.exists():
-        shutil.rmtree(out)
-    out.mkdir(parents=True)
+            # Add evidence without replacing source.md or the user's directory.
+            # Publish the receipt last. A hard interruption leaves visible files
+            # which the next run will refuse to overwrite.
+            _publish_evidence(out, dest)
+        return receipt
+    finally:
+        shutil.rmtree(slot)
+
+
+def _capture(info: media.SourceInfo, out: Path, final_out: Path, slug: str,
+             detail: str, transcript_only: bool, start: float | None, end: float | None,
+             window: str | None, allow_whisper: bool, quiet: bool, t0: float) -> Receipt:
+    def log(message: str) -> None:
+        if not quiet:
+            print(message, file=sys.stderr)
+
     frames_dir = out / "frames"
 
-    receipt: dict = {
+    receipt: Receipt = {
         "source": info.url, "title": info.title, "slug": slug,
         "duration_s": round(info.duration_s), "detail": detail,
-        "chapters": len(info.chapters), "window": None,
+        "chapters": len(info.chapters), "window": window,
+        "start_s": start, "end_s": end,
         "transcript": {"method": "none", "chars": 0, "est_tokens": 0},
         "frames": {"kept": 0, "candidates": 0, "dropped_as_dupes": 0,
                    "width": 0, "est_tokens": 0},
     }
-    if start is not None or end is not None:
-        receipt["window"] = f"{fmt_ts(start or 0)}–{fmt_ts(end or info.duration_s)}"
 
     with tempfile.TemporaryDirectory(prefix="magpie-cap-") as tmp:
         work = Path(tmp)
 
         # ---- transcript: captions first (no download), whisper fallback
-        cues: list[dict] = []
+        cues: list[transcribe.Cue] = []
         if not info.is_local:
             log("▸ captions fast path (no download)")
             vtt_text: str | None = None
@@ -183,9 +221,9 @@ def _capture(source: str, detail: str = "standard", transcript_only: bool = Fals
             key = transcribe.find_whisper_key()
             if key:
                 provider, endpoint, k = key
-                log(f"▸ no captions — uploading extracted audio to {provider} for "
+                print(f"▸ no captions — uploading extracted audio to {provider} for "
                     f"transcription (whisper key configured; --no-whisper to keep "
-                    f"this capture fully local)")
+                    f"this capture fully local)", file=sys.stderr)
                 audio = media.extract_audio(video, work, start=start, end=end)
                 cues = transcribe.whisper_transcribe(audio, provider, endpoint, k,
                                                      t_offset=start or 0.0)
@@ -198,6 +236,8 @@ def _capture(source: str, detail: str = "standard", transcript_only: bool = Fals
             cues = [c for c in cues if lo <= c["start"] <= hi]
 
         transcript_md = cues_to_markdown(cues)
+        if not transcript_md:
+            receipt["transcript"]["method"] = "none"
         receipt["transcript"]["chars"] = len(transcript_md)
         receipt["transcript"]["est_tokens"] = estimate_transcript_tokens(transcript_md)
 
@@ -265,7 +305,7 @@ def _capture(source: str, detail: str = "standard", transcript_only: bool = Fals
             f"detail={detail} · Read each path to view*\n\n"
             + "\n".join(manifest_lines) + "\n")
 
-    src_lines = [f"# Source\n", f"- url: {info.url}", f"- title: {info.title}"]
+    src_lines = ["# Source\n", f"- url: {info.url}", f"- title: {info.title}"]
     if info.channel:
         src_lines.append(f"- channel: {info.channel}")
     if info.upload_date:
@@ -286,14 +326,6 @@ def _capture(source: str, detail: str = "standard", transcript_only: bool = Fals
     receipt["bytes_written"] = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
     receipt["out_dir"] = str(final_out)
     (out / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
-    final_out.parent.mkdir(parents=True, exist_ok=True)
-    if final_out.exists():
-        # Either the existed-but-empty case from the guard above, or a
-        # metadata-only capture being upgraded — the new capture (fully built in
-        # the staging dir by now) replaces it atomically-enough: the old dir is
-        # only removed once the replacement is complete.
-        shutil.rmtree(final_out)
-    out.rename(final_out)
     return receipt
 
 
@@ -317,7 +349,7 @@ def _jpg_dims(jpg: Path) -> tuple[int, int] | None:
 
 # ---------------------------------------------------------------- CLI
 
-def human_receipt(r: dict) -> str:
+def human_receipt(r: Receipt) -> str:
     t, f = r["transcript"], r["frames"]
     lines = [
         f"✓ captured “{r['title']}” → {r['out_dir']}",
@@ -357,7 +389,7 @@ def main(argv: list[str] | None = None) -> int:
                     start=args.start, end=args.end, out_dir=args.out,
                     slug=args.slug, allow_whisper=not args.no_whisper,
                     quiet=args.as_json)
-    except (RuntimeError, ValueError) as e:
+    except (OSError, RuntimeError, ValueError) as e:
         print(f"capture failed: {e}", file=sys.stderr)
         return 1
     print(json.dumps(r, indent=2) if args.as_json else human_receipt(r))

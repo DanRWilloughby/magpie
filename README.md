@@ -1,4 +1,4 @@
-# Magpie 🪶
+# Magpie 0.2
 
 > *Magpies don't just admire shiny things. They take them home.*
 
@@ -6,13 +6,25 @@
 
 Your AI reads everything and remembers nothing. Claude can watch a video now, read a competitor's whole site, tear through a 40-page article. Then the session ends and all of it is gone.
 
-Magpie fixes that. Everything you feed it lands in a plain-markdown library you own, processed through a lens that matches *why* you're consuming it. No accounts, no cloud. Your knowledge in your files.
+Magpie fixes that. Everything you feed it lands in a plain-markdown library you own, processed through a lens that matches *why* you're consuming it. The library stays on your machine. Your assistant and optional transcription service may process the material you give them.
 
-**v0.1 is out.** Built in public in one week — every box below is a real commit you can read.
+**Try it in two minutes.** Download and open the [offline lesson](skills/magpie/assets/lesson.html) in a browser. Predict what happens when two recordings share a destination, check your reasoning and take a writing idea away. It uses invented material and needs no account.
+
+The existing skill name `magpie`, configuration variables and library location stay the same.
 
 ## Install
 
-Pick one:
+For a local checkout, choose one install command on macOS or Linux with Bash and Python 3.9+. The default installs for Claude Code. Both clients can use one library.
+
+```bash
+./install.sh
+./install.sh --client codex
+./install.sh --client both
+```
+
+Restart the client. Try `/magpie demo` in Claude Code or `$magpie demo` in Codex. Ask Magpie to run doctor, then start. Local skills go under `~/.claude/skills/magpie` and `~/.agents/skills/magpie` respectively. The installer leaves a previous skill copy outside the skills folder and prints its location. It refuses linked installations.
+
+For the distributed version, choose one of the following alternatives. A client that copies only the skill folder can set up its own library by running Magpie's `init` command.
 
 ```bash
 # Claude Code plugin marketplace
@@ -26,11 +38,13 @@ npx skills add DanRWilloughby/magpie
 git clone https://github.com/DanRWilloughby/magpie && cd magpie && ./install.sh
 ```
 
-Then restart Claude Code and say `/magpie doctor` (checks your setup) and `/magpie start` (one question, builds your profile). Feed it a URL and you're going.
+When using the Claude plugin, use the namespaced command `/magpie:magpie init`. A standalone copy also includes `scripts/init.sh`. Run it with Bash from the skill folder. Setup adds missing files and keeps existing personal edits.
 
 Not just video URLs — audio files and podcast URLs go through the same capture engine (frames skipped automatically), and PDFs, slide decks, and images get filed and read directly (decks convert to PDF — automatic if LibreOffice is installed, or a one-click export from PowerPoint/Keynote).
 
-Your library lands at `~/Documents/Magpie` (override with `MAGPIE_LIBRARY`). Reinstalling replaces the skill and never touches your library.
+Your library lands at `~/Documents/Magpie`. To change it, set `MAGPIE_LIBRARY` to the same absolute path during setup and inside both clients. Setup copies existing rules into the missing client file once. If you later edit CLAUDE.md or AGENTS.md, keep any shared rules in sync. Finish manual note and queue edits in one client at a time.
+
+Media capture reserves one destination at a time. Keep any unexpected files and use a fresh destination if recovery is needed. [Read how retries work](LIBRARY.md). Without captions, the Python CLI can upload audio if a transcription key is configured. Pass `--no-whisper` for local processing. The skill asks before using external transcription.
 
 ## Why this exists
 
@@ -66,7 +80,7 @@ Rival is the one I built Magpie for. Every competitor gets one living dossier �
 
 A folder of markdown. That's the whole trick: transcripts, frame manifests, dossiers, digests, all plain files, all grep-able, all yours. Works offline. Survives every tool change and every pricing change, because it's just files.
 
-## Landing this week
+## The original v0.1 release
 
 - [x] **The shape** — this README, the architecture, and a visual tour ([HOW-IT-WORKS.html](HOW-IT-WORKS.html), download and open in a browser)
 - [x] **The library** — the file contract ([LIBRARY.md](LIBRARY.md)) + a pre-populated [example library](examples/) you can poke through

@@ -4,7 +4,8 @@ The library is the product: plain markdown you own, readable by any tool (Obsidi
 
 ```
 <library>/
-  CLAUDE.md      binding rules, read by the agent every session
+  CLAUDE.md      library rules for Claude
+  AGENTS.md      library rules for Codex
   profile.md     the owner's context (provenance: user — the ONE non-learned file)
   voice.md       optional; powers --respond drafts
   raw/           immutable captures (transcripts, page snapshots, frames)
@@ -25,3 +26,9 @@ Binding rules:
 5. **Rival dossiers are per-entity,** never note-per-capture: snapshots append, and each carries a "What changed" diff against the previous one.
 6. **Forget quarantines, never deletes.** `forget <slug>` moves material to `.trash/`; nothing is ever rm'd by the skill.
 7. **Lenses append, captures never redo.** Any lens can be re-run later from raw/ without re-fetching.
+
+## Filling a gap in a media capture
+
+The recorder may add missing evidence to a metadata-only capture when its receipt identifies the same source and time window. It keeps the original source note. Extra files, unknown receipts, different sources and completed captures require a new destination. A second job that sees an active reservation must wait or use another name. After an abrupt shutdown, check for a running job and inspect the hidden partial folder before moving it aside. Never delete it on the basis of its age.
+
+Both clients use the same folder. Finish a note or queue edit in one client before editing it in another. Only the media recorder coordinates concurrent writers. Setup creates missing files and preserves existing user edits, including edits to these instructions.

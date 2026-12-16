@@ -8,6 +8,12 @@ import re
 import urllib.request
 import uuid
 from pathlib import Path
+from typing import TypedDict
+
+
+class Cue(TypedDict):
+    start: float
+    text: str
 
 # ---------------------------------------------------------------- timestamps
 
@@ -23,7 +29,7 @@ def parse_ts(s: str) -> float:
 
 
 def fmt_ts(seconds: float) -> str:
-    s = int(round(seconds))
+    s = round(seconds)
     h, rem = divmod(s, 3600)
     m, sec = divmod(rem, 60)
     if h:
@@ -37,7 +43,7 @@ CUE_RE = re.compile(r"(\d{1,2}:\d{2}:\d{2}\.\d{3})\s+-->\s+(\d{1,2}:\d{2}:\d{2}\
 TAG_RE = re.compile(r"<[^>]+>")
 
 
-def parse_vtt(text: str) -> list[dict]:
+def parse_vtt(text: str) -> list[Cue]:
     """VTT → [{start: seconds, text: str}], cleaned: styling tags stripped,
     auto-caption rolling duplicates collapsed. YouTube auto-subs repeat each
     line across consecutive cues (cue N shows lines A+B, cue N+1 shows B+C),
@@ -46,7 +52,7 @@ def parse_vtt(text: str) -> list[dict]:
     cur_start: float | None = None
     cur_lines: list[str] = []
 
-    def flush():
+    def flush() -> None:
         nonlocal cur_start, cur_lines
         if cur_start is not None and cur_lines:
             raw_cues.append((cur_start, cur_lines))
@@ -66,7 +72,7 @@ def parse_vtt(text: str) -> list[dict]:
             cur_lines.append(clean)
     flush()
 
-    out: list[dict] = []
+    out: list[Cue] = []
     prev: set[str] = set()
     for start, lines in raw_cues:
         fresh = [ln for ln in lines if ln not in prev]
@@ -76,7 +82,7 @@ def parse_vtt(text: str) -> list[dict]:
     return out
 
 
-def cues_to_markdown(cues: list[dict], group_s: int = 30) -> str:
+def cues_to_markdown(cues: list[Cue], group_s: int = 30) -> str:
     """Group cues into ~group_s windows: `**[M:SS]** text…` per block."""
     if not cues:
         return ""
@@ -123,7 +129,7 @@ WHISPER_MODELS = {"groq": "whisper-large-v3", "openai": "whisper-1"}
 
 
 def whisper_transcribe(audio: Path, provider: str, endpoint: str, key: str,
-                       t_offset: float = 0.0) -> list[dict]:
+                       t_offset: float = 0.0) -> list[Cue]:
     """Transcribe one audio file via an OpenAI-compatible Whisper endpoint.
     Returns cues [{start, text}] with t_offset added (for windowed captures)."""
     boundary = uuid.uuid4().hex

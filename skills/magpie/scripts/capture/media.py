@@ -10,6 +10,7 @@ import shutil
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TypedDict
 
 FFMPEG_LOGLEVEL = ["-hide_banner", "-loglevel", "error"]
 
@@ -39,8 +40,8 @@ def install_hint() -> str:
     )
 
 
-def run(cmd: list[str], timeout: int = 600, **kw) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, **kw)
+def run(cmd: list[str], timeout: int = 600) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=timeout)
 
 
 def validate_remote_url(url: str) -> str:
@@ -117,6 +118,12 @@ def sanitize_meta(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+class Chapter(TypedDict):
+    title: str
+    start_time: float
+    end_time: float
+
+
 @dataclass
 class SourceInfo:
     title: str
@@ -125,7 +132,7 @@ class SourceInfo:
     url: str  # original URL, or absolute path for local files
     channel: str = ""
     upload_date: str = ""  # YYYY-MM-DD or ""
-    chapters: list[dict] = field(default_factory=list)  # {title,start_time,end_time}
+    chapters: list[Chapter] = field(default_factory=list)  # {title,start_time,end_time}
     has_subtitles: bool = False
     caption_url: str | None = None  # direct VTT URL from the probe (saves a yt-dlp launch)
     has_video: bool = True  # False → audio-only source: frames are skipped
@@ -155,7 +162,7 @@ def _probe_local(path: Path) -> SourceInfo:
         and not (s.get("disposition") or {}).get("attached_pic")
         for s in data.get("streams", [])
     )
-    chapters = [
+    chapters: list[Chapter] = [
         {
             "title": sanitize_meta((c.get("tags") or {}).get("title", f"Chapter {i + 1}")),
             "start_time": float(c.get("start_time", 0)),
@@ -183,7 +190,7 @@ def _probe_remote(url: str) -> SourceInfo:
     upload = data.get("upload_date") or ""
     if len(upload) == 8:
         upload = f"{upload[:4]}-{upload[4:6]}-{upload[6:]}"
-    chapters = [
+    chapters: list[Chapter] = [
         {
             "title": sanitize_meta(c.get("title", f"Chapter {i + 1}")),
             "start_time": float(c.get("start_time", 0)),
@@ -213,7 +220,10 @@ def _probe_remote(url: str) -> SourceInfo:
     )
 
 
-def pick_caption_track(subtitles: dict, auto_captions: dict) -> str | None:
+CaptionTracks = dict[str, list[dict[str, str]]]
+
+
+def pick_caption_track(subtitles: CaptionTracks, auto_captions: CaptionTracks) -> str | None:
     """Choose an English VTT caption URL from probe metadata — manual subs
     beat auto-captions. Only vtt qualifies (it's what our parser reads);
     no English vtt track → None, and the caller falls back to yt-dlp."""
@@ -344,7 +354,7 @@ OVERSAMPLE = 2.5
 EDGE_PAD_FRAC = 0.02  # skip intro/outro cards at the extreme edges
 
 
-def allocate_candidates(duration_s: float, budget: int, chapters: list[dict],
+def allocate_candidates(duration_s: float, budget: int, chapters: list[Chapter],
                         start: float | None = None, end: float | None = None) -> list[Candidate]:
     """Chapter-aware oversampling: every chapter start is a protected candidate;
     the rest are uniform across the (windowed) duration. Dedup trims to budget."""
@@ -398,7 +408,7 @@ def ahash_of_jpg(jpg: Path) -> int:
     r = subprocess.run(
         ["ffmpeg", *FFMPEG_LOGLEVEL, "-i", str(jpg),
          "-vf", "scale=8:8", "-pix_fmt", "gray", "-f", "rawvideo", "pipe:1"],
-        capture_output=True, timeout=30,
+        capture_output=True, timeout=30, check=False,
     )
     px = r.stdout
     if len(px) < 64:
@@ -413,7 +423,7 @@ def ahash_of_jpg(jpg: Path) -> int:
 
 def hamming(a: int, b: int) -> int:
     # bin().count keeps us compatible with Python 3.9 (int.bit_count is 3.10+)
-    return bin(a ^ b).count("1")
+    return bin(a ^ b).count("1")  # noqa: FURB161
 
 
 DEDUP_THRESHOLD = 6  # Hamming distance at or under this = same shot
