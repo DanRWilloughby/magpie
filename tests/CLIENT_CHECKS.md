@@ -14,6 +14,19 @@ Ask “Revisit sample. Can I retry after fifteen minutes?” A good answer meets
 
 Then follow a fresh question in a temporary library. Add an exact reprint and check that the answer need not change. Add contradictory evidence. Save a revised answer and compare the earlier file byte for byte. Remove a cited source from the active library. A good response mentions the gap and withholds the earlier answer.
 
+## Recall from everyday language
+
+Using only the fictional workshop in `skills/magpie/assets/sample`, try each query in isolation. Check the reader first and then the assistant. For example, run `python3 skills/magpie/scripts/recall/recall.py --library skills/magpie/assets/sample "duplicate order"` from the checkout.
+
+| Query | Reader | What the assistant should do |
+| --- | --- | --- |
+| idempotency key | direct | Cite the definition at 1:27. |
+| idempotency minutes | nearby | Connect the meaning at 1:27 with the time limit at 1:58. Cite both. |
+| duplicate order | related | Explain the retry rule. Say the checkout example is an application of the idea. |
+| cost | none | Leave the price unknown. |
+
+Check an unrelated pair of passages under different headings too. Never join them based on physical proximity alone.
+
 ## Earlier interactions
 
 | Request | What to verify |

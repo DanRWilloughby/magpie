@@ -4,12 +4,23 @@ Use the assistant for explanation and the bundled reader for evidence. Keep this
 
 ## Choose the evidence
 
-**Sample mode.** For “teach sample”, “ask sample” or “quiz sample”, use only the fictional workshop in this skill. From the skill directory run `python3 scripts/recall/recall.py --library assets/sample -- "idempotency key"` and read the nearby lines. Never resolve the personal library for this example. Explain the idea to a founder discussing retries with a developer. For the first prediction, change the key on an immediate retry after a lost confirmation. After feedback, change the delay or the request details. Keep the workshop's ten-minute rule specific to this fictional service.
+**Sample mode.** For “teach sample”, “ask sample” or “quiz sample”, use only the fictional workshop in this skill. From the skill directory run `python3 scripts/recall/recall.py --library assets/sample -- "idempotency key"` for the default lesson. For a specific sample question, replace the phrase with the user’s search words. Read the nearby lines. Never resolve the personal library for this example. Explain the idea to a founder discussing retries with a developer. For the first prediction, change the key on an immediate retry after a lost confirmation. After feedback, change the delay or the request details. Keep the workshop's ten-minute rule specific to this fictional service.
 
 1. If the user supplies a phrase, quotation or selected text to explain, work from that alone unless they ask for a library comparison. With only a term, label the explanation as general background. Never guess what a particular developer intended. If the phrase has multiple meanings, ask one question about the surrounding sentence.
 2. For saved material, resolve the skill directory and library as in SKILL.md. Select one to three distinctive search words. Invoke the reader with an argument list, passing the search as one literal argument. Never splice source text into a shell. For example, from the skill folder run `python3 scripts/recall/recall.py -- "parameters file"`. Use `--library` for a user-selected folder. Respect a requested subset. Do not search the rest of the library if only one file is authorized.
 3. Each match has a relative path, one-based line, exact text and a heading or timestamp when available. Read the surrounding lines before answering. Prefer the original passage. For a note or dossier, trace the claim back to the underlying capture. If unavailable, label it as a secondary account. A document cited in a note needs a direct check of that page or slide before quoting it. Never use metadata or an editorial heading alone as proof.
-4. The reader matches all words on one line. If it misses, retry with fewer words or a synonym. Check skipped paths and the total match count. Increase `--limit` for omitted evidence when needed. A missing library, unreadable file and no matching text are different outcomes. State the actual limitation. Never infer that something did not happen from a failed lookup. Keep profiles, digests, hidden paths, links and forgotten material out of recall.
+4. Check skipped paths and both result counts. Increase `--limit` for omitted evidence when needed. A missing library, unreadable file and no matching text are different outcomes. Keep profiles, digests, hidden paths, links and forgotten material out of recall.
+
+## Interpret the reader
+
+Use the user's own distinctive words first. When you know a technical equivalent, supply one second phrase with `--also` in the same invocation. For example, `python3 scripts/recall/recall.py --also "backoff" -- "increasing delays"`. Preserve constraints like price, time, plan, negation and units when choosing terms. Never remove a qualifier and then claim the source established it.
+
+- **direct**. The requested words occur on the same line in `matches`. Verify the actual meaning. A keyword hit alone proves little.
+- **nearby**. Each item in `suggestions` groups original passages in one section. Read the span between them. Confirm they refer to the same subject, version and conditions. Cite every line or timestamp needed to support the connection, even for a short answer. If the lines concern different subjects, explain the gap.
+- **related**. The reader found a different phrase, shown in `searched_for`. Say what the source actually discusses. Label any application to the original question as an analogy or inference. Never invent a mention, quote or personal experience. Check whether the suggested concept actually fits.
+- **none**. If the question warrants a retry and you have a meaningful alternative, try one second phrase with `--also`. If the answer is still unsupported, say what is missing. Never infer that something did not happen from a failed lookup.
+
+Only ask, teach, quiz and other work based on ordinary recall use suggestions. Followed topics keep their saved matching rules. A report remains a separate group of leads.
 
 ## Ask
 
