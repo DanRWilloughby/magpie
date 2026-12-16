@@ -34,6 +34,8 @@ class SetupTests(unittest.TestCase):
         self.install("--client", "both")
         for client in [self.claude, self.codex]:
             self.assertTrue((client / "SKILL.md").is_file())
+            self.assertTrue((client / "assets/board.md").is_file())
+            self.assertTrue((client / "scripts/recall/board.py").is_file())
             self.assertTrue((client / "assets/people.md").is_file())
             self.assertTrue((client / "scripts/recall/people.py").is_file())
             self.assertTrue((client / "scripts/recall/live.py").is_file())

@@ -11,7 +11,7 @@ case "$#:${1:-}:${2:-}" in
   *) echo "Usage: ./install.sh [--client claude|codex|both]" >&2; exit 2 ;;
 esac
 
-for file in SKILL.md assets/people.md scripts/recall/people.py scripts/recall/live.py assets/people-sample/raw/river/extracts.md assets/people-sample/raw/kit/extracts.md assets/people-sample/raw/sage/extracts.md assets/people-sample/people/river/000001.md assets/people-sample/people/kit/000001.md assets/people-sample/people/sage/000001.md assets/study.md scripts/recall/records.py scripts/recall/study.py assets/connections.md assets/changes/topics/retries/000001.md scripts/recall/connections.py assets/recall.md assets/writing.md scripts/recall/recall.py scripts/capture/capture.py scripts/doctor.sh scripts/init.sh; do
+for file in SKILL.md assets/board.md scripts/recall/board.py assets/people.md scripts/recall/people.py scripts/recall/live.py assets/people-sample/raw/river/extracts.md assets/people-sample/raw/kit/extracts.md assets/people-sample/raw/sage/extracts.md assets/people-sample/people/river/000001.md assets/people-sample/people/kit/000001.md assets/people-sample/people/sage/000001.md assets/study.md scripts/recall/records.py scripts/recall/study.py assets/connections.md assets/changes/topics/retries/000001.md scripts/recall/connections.py assets/recall.md assets/writing.md scripts/recall/recall.py scripts/capture/capture.py scripts/doctor.sh scripts/init.sh; do
   test -f "$skill/$file" || { echo "Missing package file: $file" >&2; exit 1; }
 done
 for client in "${clients[@]}"; do

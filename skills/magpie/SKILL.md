@@ -1,17 +1,19 @@
 ---
 name: magpie
-description: Magpie. Use for /magpie, $magpie, questions about saved sources, teaching or quizzing from a passage, comparing a last30days report, learning from a video, researching a competitor, or processing the queue. Supports people, person, collect for, retire person, discover live, save lesson, review, retire lesson, follow, revisit, topics, unfollow, ideas, brief, tweet, ask, teach, quiz, discover, init, doctor, demo, start, forget and digest.
+description: Magpie. Use for /magpie, $magpie, questions about saved sources, teaching or quizzing from a passage, comparing a last30days report, learning from a video, researching a competitor, or processing the queue. Supports boardroom, people, person, collect for, retire person, discover live, save lesson, review, retire lesson, follow, revisit, topics, unfollow, ideas, brief, tweet, ask, teach, quiz, discover, init, doctor, demo, start, forget and digest.
 ---
 
 # Magpie
 
 Resolve the skill directory from this file. Resolve the shared library from MAGPIE_LIBRARY, default ~/Documents/Magpie. Both Claude and Codex use the same data. Read the library rules before writing. If both clients are active, finish notes, index and queue edits in one before changing those files in the other. Only the media recorder coordinates competing jobs.
 
-**Handle commands before onboarding.** Never run onboarding during people, person, collect for, retire person, discover live, save lesson, review, retire lesson, follow, revisit, topics, unfollow, ideas, brief, tweet, ask, teach, quiz, discover, demo, doctor, init, digest or forget.
+**Handle commands before onboarding.** Never run onboarding during boardroom, people, person, collect for, retire person, discover live, save lesson, review, retire lesson, follow, revisit, topics, unfollow, ideas, brief, tweet, ask, teach, quiz, discover, demo, doctor, init, digest or forget.
 
 - **Save lesson**, **review**, **review sample** or **retire lesson** — use [Learning review](assets/study.md) and stop. Only an explicit request saves an attempt.
 
 - **people**, **person**, **collect for**, **retire person** or **discover live** — follow [People](assets/people.md) and stop. Use this for someone's changing views. Only discover live initiates public search.
+
+- **boardroom**, **boardroom sample**, or requests to compare three or more people's perspectives on a decision — use [Boardroom](assets/board.md) and stop. No roleplay or writes.
 
 - **follow**, **revisit**, **topics**, **unfollow**, **connections sample** or “what changed since last time?” — follow [Connections](assets/connections.md) and the hard walls below, then stop. Revisit reads only. Save a new answer only when requested.
 
