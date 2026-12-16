@@ -139,12 +139,82 @@ def matching_lines(path: Path, kind: str, lines: list[str], terms: set[str]) -> 
         yield Passage(relative, kind, number, locator, line)
 
 
-def search(root: Path, query: str, limit: int) -> dict[str, object]:
+@dataclass(frozen=True)
+class Suggestion:
+    searched_for: str
+    passages: list[Passage]
+
+
+def engineering_phrase(terms: set[str]) -> str | None:
+    """Suggest one technical term for a short everyday phrase. Keep extra qualifiers intact."""
+    if len(terms) != 2:
+        return None
+    if terms & {"duplicate", "duplicated", "double", "repeated"} and terms & {
+        "order", "orders", "charge", "charges", "payment", "payments", "request", "requests",
+    }:
+        return "idempotency"
+    if terms & {"simultaneous", "competing", "concurrent"} and terms & {
+        "edits", "updates", "writes", "jobs", "requests",
+    }:
+        return "race condition"
+    if terms & {"expired", "expiring", "stale"} and terms & {"cache", "caches", "entries"}:
+        return "time to live"
+    return None
+
+
+def fallback_groups(path: Path, kind: str, lines: list[str], query: str, terms: set[str],
+                    alternate: str | None, other_terms: set[str]) -> tuple[list[Suggestion], list[Suggestion]]:
+    """Find compact spans in one section, with a separate pool for analogies."""
+    nearby: list[Suggestion] = []
+    related: list[Suggestion] = []
+    recent: dict[str, Passage] = {}
+    locator = ""
+    start = 0
+    if lines and lines[0].strip() == "---":
+        start = next((i + 1 for i in range(1, len(lines))
+                      if lines[i].strip() in {"---", "..."}), 0)
+    for i in range(start, len(lines)):
+        line = lines[i]
+        stripped = line.strip()
+        heading = HEADING.match(stripped)
+        underlined = (stripped and i + 1 < len(lines)
+                      and re.fullmatch(r"=+|-+", lines[i + 1].strip()))
+        if heading or underlined or re.fullmatch(r"-{3,}|\*{3,}|_{3,}", stripped):
+            recent.clear()
+            if heading or underlined:
+                locator = heading[1] if heading else stripped
+            continue
+        stamp = TIMECODE.match(stripped)
+        if stamp:
+            locator = stamp[1]
+        words = set(WORD.findall(line.casefold()))
+        if alternate and other_terms.issubset(words):
+            related.append(Suggestion(alternate, [Passage(path.as_posix(), kind, i + 1, locator, line)]))
+        found = terms & words
+        if not found or len(terms) < 2:
+            continue
+        hit = Passage(path.as_posix(), kind, i + 1, locator, line)
+        for term in found:
+            recent[term] = hit
+        if len(recent) == len(terms):
+            group = sorted(set(recent.values()), key=lambda p: p.line)
+            if len(group) > 1 and hit.line - group[0].line < 5:
+                nearby.append(Suggestion(query, group))
+    return nearby, related
+
+
+def search(root: Path, query: str, limit: int, also: str | None = None) -> dict[str, object]:
     terms = set(WORD.findall(query.casefold()))
     if not terms:
         raise ValueError("Supply at least one searchable word.")
+    alternate = also if also is not None else engineering_phrase(terms)
+    other_terms = set(WORD.findall((alternate or "").casefold()))
+    if also is not None and not other_terms:
+        raise ValueError("Supply a searchable phrase for --also.")
     skipped: list[str] = []
     hits: list[tuple[tuple[int, bool, bool, str, int], Passage]] = []
+    nearby: list[tuple[int, Suggestion]] = []
+    related: list[tuple[int, Suggestion]] = []
     count = 0
     for path, kind, lines in documents(root, skipped):
         relative = path.as_posix()
@@ -154,8 +224,23 @@ def search(root: Path, query: str, limit: int) -> dict[str, object]:
         # Show one passage per document before a second hit from the same file.
         for rank, (partial, n, hit) in enumerate(sorted(local, key=lambda item: item[:2])):
             hits.append(((rank, kind != "original", partial, relative, n), hit))
+        if not hits and (len(terms) > 1 or alternate):
+            spans, analogies = fallback_groups(path, kind, lines, query, terms, alternate, other_terms)
+            nearby.extend(enumerate(spans))
+            related.extend(enumerate(analogies))
     hits.sort(key=lambda item: item[0])
+    match_type = "none"
+    suggestions: list[tuple[int, Suggestion]] = []
+    if hits:
+        match_type = "direct"
+    elif nearby:
+        match_type, suggestions = "nearby", nearby
+    elif related:
+        match_type, suggestions = "related", related
+    suggestions.sort(key=lambda pair: pair[0])
     return {"query": query, "files_searched": count, "skipped": skipped,
+            "match_type": match_type, "total_suggestions": len(suggestions),
+            "suggestions": [asdict(group) for _, group in suggestions[:limit]],
             "total_matches": len(hits),
             "matches": [asdict(hit) for _, hit in hits[:limit]]}
 
@@ -209,17 +294,18 @@ def main() -> None:
     parser.add_argument("--library", type=Path, default=Path(os.environ.get("MAGPIE_LIBRARY")
                                                            or Path.home() / "Documents/Magpie"))
     parser.add_argument("--report", type=Path, help="Optional saved last30days agent JSON")
+    parser.add_argument("--also", help="Alternative phrase for related examples if the original search misses")
     parser.add_argument("--limit", type=int, default=8, help="Maximum per group (default 8)")
     args = parser.parse_args()
     if args.limit < 1:
         parser.error("--limit must be positive")
-    if args.ideas and (args.query is not None or args.report):
-        parser.error("--ideas runs without a query or report")
+    if args.ideas and (args.query is not None or args.report or args.also is not None):
+        parser.error("--ideas runs without a query, alternative or report")
     if not args.ideas and args.query is None:
         parser.error("Supply a query or use --ideas")
     try:
         root = args.library.expanduser()
-        result = ideas(root, args.limit) if args.ideas else search(root, args.query.strip(), args.limit)
+        result = ideas(root, args.limit) if args.ideas else search(root, args.query.strip(), args.limit, args.also)
         if args.report:
             result["research"] = read_report(args.report.expanduser(), args.limit)
     except (OSError, ValueError) as exc:

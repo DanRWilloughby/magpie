@@ -117,6 +117,96 @@ class RecallTests(unittest.TestCase):
         self.assertEqual(result["files_searched"], 1)
         self.assertEqual([(m["line"], m["locator"]) for m in result["matches"]], [(3, "1:27")])
 
+    def test_four_workshop_questions_separate_evidence_and_analogy(self) -> None:
+        sample = str(SCRIPT.parents[2] / "assets/sample")
+        direct = self.run_cli("--library", sample, "idempotency key")
+        self.assertEqual(direct["match_type"], "direct")
+        self.assertEqual(direct["matches"][0]["locator"], "1:27")
+        self.assertEqual(direct["suggestions"], [])
+
+        nearby = self.run_cli("--library", sample, "idempotency minutes")
+        self.assertEqual(nearby["match_type"], "nearby")
+        self.assertEqual(nearby["matches"], [])
+        group, = nearby["suggestions"]
+        self.assertEqual([(p["line"], p["locator"]) for p in group["passages"]],
+                         [(3, "1:27"), (4, "1:58")])
+
+        related = self.run_cli("--library", sample, "duplicate order")
+        self.assertEqual(related["match_type"], "related")
+        self.assertEqual(related["total_matches"], 0)
+        self.assertEqual(related["suggestions"][0]["searched_for"], "idempotency")
+        self.assertEqual(related["suggestions"][0]["passages"][0]["locator"], "1:27")
+        for question in ("cost", "duplicate order cost"):
+            gap = self.run_cli("--library", sample, question)
+            self.assertEqual(gap["match_type"], "none")
+            self.assertEqual(gap["suggestions"], [])
+
+    def test_direct_evidence_wins_even_if_a_fallback_is_available(self) -> None:
+        self.put("raw/a.txt", "Duplicate\norder\nidempotency key")
+        self.put("raw/b.md", "A duplicate order was canceled.")
+        result = self.run_cli("duplicate order", "--also", "idempotency")
+        self.assertEqual(result["matches"][0]["path"], "raw/b.md")
+        self.assertEqual(result["suggestions"], [])
+
+    def test_nearby_beats_a_second_phrase_and_keeps_a_complete_group(self) -> None:
+        self.put("raw/a.md", "## Trial\nVouchers expire.\n\nTerms apply.\nAfter seven days.")
+        self.put("notes/b.md", "Trial\nseven days")
+        result = self.run_cli("vouchers days", "--also", "trial", "--limit", "1")
+        self.assertEqual(result["match_type"], "nearby")
+        group, = result["suggestions"]
+        self.assertEqual([(p["line"], p["locator"]) for p in group["passages"]],
+                         [(2, "Trial"), (5, "Trial")])
+
+    def test_nearby_does_not_cross_sources_sections_or_distant_lines(self) -> None:
+        self.put("raw/plan/2025-01-01/page.md", "trial")
+        self.put("raw/plan/2026-01-01/page.md", "days")
+        self.put("notes/different.md", "## A\nTrial\n## B\nDays")
+        self.put("raw/far.md", "trial\na\nb\nc\nd\ne\ndays")
+        self.put("notes/frontmatter.md", "---\ntags: trial\n---\nSeven days")
+        self.put("raw/.tmp/hidden.md", "trial\ndays")
+        self.assertEqual(self.run_cli("trial days")["match_type"], "none")
+
+    def test_indented_and_underlined_headings_separate_plans(self) -> None:
+        self.put("raw/indent.md", "## Basic\nTrials expire.\n  ## Pro\nSeven days.")
+        self.put("raw/setext.md", "Basic\n===\nTrials expire.\nPro\n===\nSeven days.")
+        self.put("raw/subhead.md", "Trials expire.\nDays\n---\nNew conditions.")
+        self.assertEqual(self.run_cli("trials days")["match_type"], "none")
+
+    def test_metadata_is_not_suggested_as_supporting_evidence(self) -> None:
+        self.put("notes/plan.md", "---\ntags: [trials]\nslug: days\ntopic: idempotency\n---\nOther.")
+        self.assertEqual(self.run_cli("trials days")["match_type"], "none")
+        self.assertEqual(self.run_cli("duplicate order")["match_type"], "none")
+
+    def test_suggestions_show_other_sources_before_repeating_a_file(self) -> None:
+        self.put("raw/a.md", "".join(f"Time to live is {n} seconds.\n" for n in range(12)))
+        self.put("raw/b.md", "The time to live is one day.")
+        result = self.run_cli("stale cache", "--limit", "2")
+        self.assertEqual(result["total_suggestions"], 13)
+        self.assertEqual([s["passages"][0]["path"] for s in result["suggestions"]],
+                         ["raw/a.md", "raw/b.md"])
+
+    def test_nearby_suggestions_keep_both_conditions_with_a_shared_introduction(self) -> None:
+        self.put("raw/plans.md", "Trials apply to two plans.\nBasic includes ten days.\nPro includes twenty days.")
+        result = self.run_cli("trials days")
+        self.assertEqual([[p["line"] for p in s["passages"]] for s in result["suggestions"]],
+                         [[1, 2], [1, 3]])
+
+    def test_related_search_works_for_new_subjects_and_excludes_hidden_files(self) -> None:
+        self.put("raw/workshop.txt", "Concurrency can produce a race condition.")
+        self.put("raw/trial.txt", "A cancellation period applies.")
+        self.put(".trash/forgotten.md", "A cancellation period applies.")
+        self.put("topics/old/000001.md", "A cancellation period applies.")
+        self.assertEqual(self.run_cli("simultaneous writes")["match_type"], "related")
+        result = self.run_cli("return window", "--also", "cancellation period")
+        self.assertEqual(result["match_type"], "related")
+        self.assertEqual(result["total_suggestions"], 1)
+        self.assertEqual(result["suggestions"][0]["passages"][0]["path"], "raw/trial.txt")
+        self.assertEqual(self.run_cli("return window")["match_type"], "none")
+
+    def test_alternative_must_be_searchable_and_not_used_for_ideas(self) -> None:
+        self.run_cli("test", "--also", "  ", success=False)
+        self.run_cli("--ideas", "--also", "trial", success=False)
+
     def test_ideas_pair_recent_work_with_an_older_source(self) -> None:
         for day in ["2026-01-01", "2026-12-09", "2026-12-14", "2026-12-15"]:
             self.put(f"raw/site/{day}/pages.md", f"## Changes\nA different release on {day}.")

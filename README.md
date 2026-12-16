@@ -1,4 +1,4 @@
-# Magpie 0.5
+# Magpie 0.5.1
 
 > *Magpies don't just admire shiny things. They take them home.*
 
@@ -29,7 +29,16 @@ To try retrieval without installing, run this from the checkout. Look for the pa
 python3 skills/magpie/scripts/recall/recall.py --library examples "parameters file"
 ```
 
-The reader looks for all query words on a single line of Markdown or plain text under `raw/`, `notes/` and `rivals/`. It skips hidden folders, links, capture metadata and binary documents. It reports unreadable files and returns up to eight passages by default. Use `--limit 20` for more. Add `--report path/to/report.json` for a last30days agent export (schema 1.3). The assistant interprets the results. Search itself runs offline and saves nothing.
+The reader first looks for all query words on a single line of Markdown or plain text under `raw/`, `notes/` and `rivals/`. It skips hidden folders, links, capture metadata and binary documents. It reports unreadable files and returns up to eight passages by default. Use `--limit 20` for more. Add `--report path/to/report.json` for a last30days agent export (schema 1.3). The assistant interprets the results. Search itself runs offline and saves nothing.
+
+When a search misses, the reader checks up to five lines together in one section of one file. It keeps the original passages and timestamps separate. If that misses too, it can suggest a related technical phrase. Built-in hints cover a few English phrases about duplicate requests, simultaneous changes and cache expiry. Use `--also` to specify a different phrase for any subject. These suggestions never count as direct matches or change a followed topic.
+
+Try **ask sample** with “Did the speaker mention a duplicate order?” The transcript describes a retry. Applying it to an order is an analogy. Ask how long the key lasts and look for both 1:27 and 1:58.
+
+```bash
+python3 skills/magpie/scripts/recall/recall.py --library skills/magpie/assets/sample "idempotency minutes"
+python3 skills/magpie/scripts/recall/recall.py --library skills/magpie/assets/sample --also "idempotency" "repeat purchase"
+```
 
 ## What changed since last time?
 
@@ -129,7 +138,7 @@ A folder of markdown. That's the whole trick: transcripts, frame manifests, doss
 
 ## What Magpie will never do
 
-No accounts. No cloud sync. No server. No team features. No semantic search until plain grep actually fails you (it hasn't failed me yet). Local-first is the point.
+No accounts. No cloud sync. No server. No team features. Search uses local text and optional alternative phrases. Local-first is the point.
 
 ## License
 
