@@ -41,3 +41,7 @@ An explicit follow or save adds a numbered Markdown answer in `topics/<name>/`. 
 ## Learning attempts
 
 An explicit save adds a numbered Markdown record in `study/<name>/` with the learner's prediction, coaching, practice status, next question and source reference. These are private learning records and excluded from ordinary recall. Check `study.py affected <slug>` before forgetting material and quarantine all affected lesson histories with it. A missing source, a changed original or an edit through the cited line of a note or dossier hides the lesson. Appending a lens or snapshot keeps it available.
+
+## People
+
+Approved batches under `people/<slug>/` retain dates, source types and line references. The original text stays in the library. Reading checks each reference and separates commentary. Keep publication dates distinct from save times. Before forgetting a source run `people.py affected <slug>` and quarantine the listed histories too. Ordinary search excludes profiles.

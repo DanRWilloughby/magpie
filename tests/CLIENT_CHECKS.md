@@ -42,3 +42,7 @@ Record the revision, client, prompt, failed check and a short observed result. U
 ## Learning review
 
 Save a mistaken prediction in a disposable home. Ask the second client to review it. Require a different scenario with no answer revealed. After a correct application, save it, verify both versions and the applied status. Change the source and check that history is withheld.
+
+## People and public leads
+
+Try **people sample** offline in both clients. River changed a condition in 2025. The undated review overstates it. Save a batch in a disposable library and open it in the other client. Change one original and confirm only that passage becomes unavailable. Check affected histories before forgetting. Ordinary discover stays local. With a trusted installation, explicitly try **discover live rust**. Compare provider status to actual lead counts and check that no library file changed.

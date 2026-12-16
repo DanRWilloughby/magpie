@@ -1,4 +1,4 @@
-# Magpie 0.6
+# Magpie 0.7
 
 > *Magpies don't just admire shiny things. They take them home.*
 
@@ -17,6 +17,12 @@ The existing skill name `magpie`, configuration variables and library location s
 Try `/magpie review sample` or `$magpie review sample`. The fictional example asks you to apply a retry rule to a booking.
 
 For a real lesson, explain your prediction and say **save lesson**. Use **review** later to see which concepts need practice. Pick one and answer a new question before seeing earlier feedback. Say **save this attempt** to keep it. Each saved attempt gets a separate Markdown file. Review runs on demand. There are no automatic reminders.
+
+## Follow a person's thinking
+
+Try **people sample** to see how River changed their mind about retrying orders. **Collect for NAME** previews passages across saved articles and interviews. Approve the ones to keep, then use **person NAME** to compare dated statements, secondhand accounts and gaps.
+
+**Discover live rust** explicitly sends the public query “rust” to the optional [last30days](https://github.com/mvanhorn/last30days-skill) engine. It requests Hacker News and GitHub in a temporary home without inherited credentials. For live search use Python 3.12+ with last30days v3. Install a trusted copy separately under `~/.agents/skills/last30days` or `~/.claude/skills/last30days`. Search results are leads. Check the original before adding a passage. All other People commands work offline with saved sources.
 
 ## Ask about something you saved
 
