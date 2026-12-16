@@ -1,15 +1,17 @@
 ---
 name: magpie
-description: Magpie. Use for /magpie, $magpie, questions about saved sources, teaching or quizzing from a passage, comparing a last30days report, learning from a video, researching a competitor, or processing the queue. Supports save lesson, review, retire lesson, follow, revisit, topics, unfollow, ideas, brief, tweet, ask, teach, quiz, discover, init, doctor, demo, start, forget and digest.
+description: Magpie. Use for /magpie, $magpie, questions about saved sources, teaching or quizzing from a passage, comparing a last30days report, learning from a video, researching a competitor, or processing the queue. Supports people, person, collect for, retire person, discover live, save lesson, review, retire lesson, follow, revisit, topics, unfollow, ideas, brief, tweet, ask, teach, quiz, discover, init, doctor, demo, start, forget and digest.
 ---
 
 # Magpie
 
 Resolve the skill directory from this file. Resolve the shared library from MAGPIE_LIBRARY, default ~/Documents/Magpie. Both Claude and Codex use the same data. Read the library rules before writing. If both clients are active, finish notes, index and queue edits in one before changing those files in the other. Only the media recorder coordinates competing jobs.
 
-**Handle commands before onboarding.** Never run onboarding during save lesson, review, retire lesson, follow, revisit, topics, unfollow, ideas, brief, tweet, ask, teach, quiz, discover, demo, doctor, init, digest or forget.
+**Handle commands before onboarding.** Never run onboarding during people, person, collect for, retire person, discover live, save lesson, review, retire lesson, follow, revisit, topics, unfollow, ideas, brief, tweet, ask, teach, quiz, discover, demo, doctor, init, digest or forget.
 
 - **Save lesson**, **review**, **review sample** or **retire lesson** — use [Learning review](assets/study.md) and stop. Only an explicit request saves an attempt.
+
+- **people**, **person**, **collect for**, **retire person** or **discover live** — follow [People](assets/people.md) and stop. Use this for someone's changing views. Only discover live initiates public search.
 
 - **follow**, **revisit**, **topics**, **unfollow**, **connections sample** or “what changed since last time?” — follow [Connections](assets/connections.md) and the hard walls below, then stop. Revisit reads only. Save a new answer only when requested.
 
@@ -80,5 +82,5 @@ Append `## Lens: <name> — <date>` (rival appends to its dossier instead):
 ## 5. Subcommands (doctor · forget · digest)
 
 - **`doctor`** — run `scripts/doctor.sh` (inside this skill's folder) and relay its four-state audit (WORKING / UNVERIFIED / NOT WORKING / COULD BE ON) with fix hints verbatim. Report-only.
-- **`forget <slug>`** — before moving anything, run `python3 scripts/recall/connections.py --affected <slug>` with a literal slug. Also run `python3 scripts/recall/study.py affected <slug>` and include the affected study folders in the same preview and quarantine. If any check fails, stop. Show the source, note or dossier and all affected topic folders. Explain that a topic can include several sources. After confirmation, move those topic histories first and then the raw capture, note or dossier into a fresh, non-overwriting quarantine under `.trash/`, preserving subfolders. Remove the source index line and log the action. Never delete files or silently leave an affected history searchable.
+- **`forget <slug>`** — before moving anything, run `python3 scripts/recall/connections.py --affected <slug>` with a literal slug. Also run `python3 scripts/recall/study.py affected <slug>` and include the affected study folders in the same preview and quarantine. Run `python3 scripts/recall/people.py affected <slug>` and include affected people folders too. If any check fails, stop. Show the source, note or dossier and all affected topic folders. Explain that a topic can include several sources. After confirmation, move all affected topic, lesson and people histories first and then the raw capture, note or dossier into a fresh, non-overwriting quarantine under `.trash/`, preserving subfolders. Remove the source index line and log the action. Never delete files or silently leave an affected history searchable.
 - **`digest`** — scope = everything since the newest file in `digests/` (first run: last 7 days from log.md). Produce: new captures with one-line hooks · the 3 highest cross-capture signals · rival "What changed" blocks · queue state · one "worth revisiting" pick with why. Save to `digests/<YYYY-MM-DD>.md`, log it, and show the digest. A digest is still LEARNED material, never the user's own position.
