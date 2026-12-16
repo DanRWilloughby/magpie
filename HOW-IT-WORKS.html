@@ -48,13 +48,23 @@
   td:first-child { font-family: var(--mono); color: var(--gold); white-space: nowrap; }
   td { color: var(--dim); } td b { color: var(--ink); font-weight: 600; }
   .tablewrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 0; background: var(--panel); padding: 6px 10px; }
-  .foot { margin-top: 28px; color: var(--faint); font-size: 13px; }
+  .foot { margin-top: 28px; color: var(--dim); font-size: 13px; }
+  a { color: var(--teal); text-underline-offset: 3px; }
+  .tree, .sub, .cmd { overflow-wrap: anywhere; }
+  @media (max-width: 680px) {
+    body { padding: 22px 14px; }
+    .band { padding: 15px; }
+    .tablewrap { padding: 4px; }
+    th, td { padding: 9px 5px; overflow-wrap: anywhere; }
+    td:first-child { white-space: normal; width: 38%; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Magpie 🪶 — how it works</h1>
-  <p class="sub">Feed it anything you're consuming. It asks one question — <b style="color:var(--ink)">what's this to you?</b> — and files the result in a plain-markdown library you own. No cloud, no accounts.</p>
+  <h1>How Magpie works</h1>
+  <p class="sub">Save a source once and choose what you want to learn from it. Claude Code and Codex can use the same local Markdown library.</p>
+  <p class="sub"><a href="https://github.com/DanRWilloughby/magpie/blob/main/skills/magpie/assets/cheat-sheet.html">Interactive cheat sheet</a> (download the raw file) · <a href="https://github.com/DanRWilloughby/magpie/blob/main/skills/magpie/assets/cheat-sheet.pdf">One-page PDF</a></p>
 
   <div class="stage">
     <div class="band door">
@@ -98,27 +108,37 @@
     <div class="band lib">
       <h2>Your library <b>— ~/Documents/Magpie, plain markdown, Obsidian-friendly</b></h2>
       <div class="tree">
-        notes/ <i>one note per source</i> · rivals/ <i>one dossier per competitor</i> · raw/ <i>original transcripts &amp; snapshots</i> · digests/ <i>weekly rollups</i> · profile.md <i>your context</i> · voice.md <i>your voice</i>
+        notes/ <i>one note per source</i> · rivals/ <i>one dossier per competitor</i> · raw/ <i>original transcripts &amp; snapshots</i> · digests/ <i>recaps on request</i> · topics/ <i>followed questions</i> · study/ <i>lesson attempts</i> · people/ <i>dated references</i> · profile.md <i>your context</i> · voice.md <i>your voice</i>
       </div>
-      <p>Your profile (from the one-question onboarding) is what makes it smart: it knows who you are, what you build, and who you compete with — so it can suggest the right lens and map "them vs you".</p>
+      <p>An optional profile helps the assistant choose a lens. You can also name one directly.</p>
     </div>
   </div>
 
   <div class="verbs">
-    <h2>Tool overview — everything you can say</h2>
+    <h2>What to ask next</h2>
+    <p>Replace <code>/magpie</code> with <code>$magpie</code> in Codex or <code>/magpie:magpie</code> for the Claude marketplace plugin.</p>
     <div class="tablewrap">
       <table>
         <tr><th>Say</th><th>What happens</th></tr>
-        <tr><td>/magpie start</td><td><b>One-question onboarding.</b> Drop a few links that represent you (or just talk) — it drafts your profile, you confirm. ~2 minutes.</td></tr>
+        <tr><td>/magpie demo</td><td>Try a fictional lesson before setting up a library.</td></tr>
+        <tr><td>/magpie start</td><td>Set up the library and optionally describe your work. Use <b>init</b> to add missing files.</td></tr>
         <tr><td>/magpie &lt;url&gt;</td><td>Captures it, asks what it is to you, applies the lens, files it. Add the lens inline to skip the question: <b>/magpie &lt;url&gt; steal</b></td></tr>
         <tr><td>"tear down this competitor"</td><td><b>Rival lens</b> — builds or updates that competitor's living dossier and shows what changed since last time.</td></tr>
         <tr><td>… content --respond</td><td>Content teardown plus a drafted reply/post in your voice (fill in <b>voice.md</b> once; never auto-posts).</td></tr>
+        <tr><td>/magpie ask sample How long does the key last?</td><td>Find the exact passage and timestamp in a fictional workshop.</td></tr>
+        <tr><td>/magpie teach sample</td><td>Predict the outcome and explain it back. Try <b>quiz</b> for a new question.</td></tr>
+        <tr><td>/magpie review sample</td><td>Try a different situation. After answering a real lesson, say <b>save lesson</b> to keep the attempt for review.</td></tr>
+        <tr><td>/magpie revisit sample</td><td>See what changed. In your library, <b>follow</b> saves a question and <b>topics</b> lists the questions you follow.</td></tr>
+        <tr><td>/magpie ideas sample</td><td>Pick a writing angle. Try <b>brief 2</b> or <b>tweet that</b> for a draft.</td></tr>
+        <tr><td>/magpie discover live rust</td><td>Send a public query to GitHub and Hacker News through last30days v3 with Python 3.12+. Use <b>discover</b> for a saved report instead.</td></tr>
+        <tr><td>/magpie people sample</td><td>Trace a change of mind. Use <b>collect for</b> to select passages, <b>people</b> to list profiles and <b>person</b> to view one.</td></tr>
+        <tr><td>/magpie boardroom sample</td><td>Consider a decision through three saved perspectives. Choose <b>compare</b>, <b>debate</b> or <b>advice</b>.</td></tr>
         <tr><td>/magpie digest</td><td>Rollup of everything since last digest: new captures, top signals, rival changes, one thing worth revisiting.</td></tr>
-        <tr><td>/magpie forget &lt;name&gt;</td><td>Cleanly un-know something — quarantined for 14 days, never instantly deleted.</td></tr>
+        <tr><td>/magpie forget &lt;name&gt;</td><td>Preview the source and affected histories before moving them to quarantine. Use <b>retire person</b>, <b>retire lesson</b> or <b>unfollow</b> to keep the original sources.</td></tr>
         <tr><td>/magpie doctor</td><td>Health check: what's working, what's not, exactly how to fix it.</td></tr>
       </table>
     </div>
-    <p class="foot">Local-first by design: no accounts, no cloud, no required API keys. Your knowledge stays in your files — readable by any tool, owned by you. 🪶</p>
+    <p class="foot">Your files stay in the library. Your assistant can process material you share. Web capture, external transcription and public discovery can contact other services.</p>
   </div>
 </div>
 </body>

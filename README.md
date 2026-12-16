@@ -1,16 +1,23 @@
 # Magpie 0.8
 
-> *Magpies don't just admire shiny things. They take them home.*
+Magpie gives Claude Code and Codex a shared Markdown library on your machine. Save a talk, find the passage that answered a question, ask for a quiz or turn what you learned into a draft.
 
-![Magpie architecture](assets/magpie-architecture.svg)
+**[One-page cheat sheet (PDF)](skills/magpie/assets/cheat-sheet.pdf)** · **[Interactive cheat sheet (HTML)](skills/magpie/assets/cheat-sheet.html)** · [Install](#install) · [What changed](#whats-new-in-magpie)
 
-Your AI reads everything and remembers nothing. Claude can watch a video now, read a competitor's whole site, tear through a 40-page article. Then the session ends and all of it is gone.
+## Try it in two minutes
 
-Magpie fixes that. Everything you feed it lands in a plain-markdown library you own, processed through a lens that matches *why* you're consuming it. The library stays on your machine. Your assistant and optional transcription service may process the material you give them.
+On GitHub, open the HTML file above and choose **Download raw file**. Open the saved file in your browser. Choose **Copy for**, click a prompt, then paste it into your assistant. The page only copies text. If the browser blocks copying, select the prompt in the dialog and copy it manually.
 
-**Try it in two minutes.** Download and open the [offline lesson](skills/magpie/assets/lesson.html) in a browser. Predict what happens when two recordings share a destination, check your reasoning and take a writing idea away. It uses invented material and needs no account.
+| Where you’re working | Choose | Try this |
+| --- | --- | --- |
+| Repository root, without installing | Local checkout | `Read skills/magpie/SKILL.md from this checkout and run boardroom sample` |
+| Claude Code with the local skill | Claude Code | `/magpie boardroom sample` |
+| Claude Code with the marketplace plugin | Claude plugin | `/magpie:magpie boardroom sample` |
+| Codex with the local skill | Codex | `$magpie boardroom sample` |
 
-The existing skill name `magpie`, configuration variables and library location stay the same.
+Start with **boardroom sample** to see three fictional perspectives on one decision. Try **teach sample**, **review sample**, **people sample**, **revisit sample** or **ideas sample** to explore without using your own library. **Discover live** sends a public search query only when you run it.
+
+For a browser-only exercise, download and open the [offline lesson](skills/magpie/assets/lesson.html). Predict what happens when two recordings share a destination, then check your answer. No assistant or account needed.
 
 ## Revisit something you learned
 
@@ -86,7 +93,7 @@ For a local checkout, choose one install command on macOS or Linux with Bash and
 ./install.sh --client both
 ```
 
-Restart the client. Try `/magpie demo` in Claude Code or `$magpie demo` in Codex. Ask Magpie to run doctor, then start. Local skills go under `~/.claude/skills/magpie` and `~/.agents/skills/magpie` respectively. The installer leaves a previous skill copy outside the skills folder and prints its location. It refuses linked installations.
+Both cheat sheets come with the skill in its `assets/` folder. Restart the client. Try `/magpie demo` in Claude Code or `$magpie demo` in Codex. Ask Magpie to run doctor, then start. Local skills go under `~/.claude/skills/magpie` and `~/.agents/skills/magpie` respectively. The installer leaves a previous skill copy outside the skills folder and prints its location. It refuses linked installations.
 
 For the distributed version, choose one of the following alternatives. A client that copies only the skill folder can set up its own library by running Magpie's `init` command.
 
@@ -122,6 +129,10 @@ Three failure modes, and I kept hitting all of them.
 
 ## How it works
 
+![Magpie capture workflow](assets/magpie-architecture.svg)
+
+[Visual tour and command reference](HOW-IT-WORKS.html) · [Library layout](LIBRARY.md) · [Example sources](examples/)
+
 Two axes, one command.
 
 **Axis 1 — what the thing is** (video, article, website, product, thread, file). Magpie picks the capture adapter. Mechanics, solved for you.
@@ -142,7 +153,20 @@ Rival is the one I built Magpie for. Every competitor gets one living dossier �
 
 ## What you end up with
 
-A folder of markdown. That's the whole trick: transcripts, frame manifests, dossiers, digests, all plain files, all grep-able, all yours. Works offline. Survives every tool change and every pricing change, because it's just files.
+Magpie keeps captures, notes, competitor snapshots, followed questions, lessons and people in your [local library](LIBRARY.md). Run **digest** for a recap. **Forget** previews an item and any affected histories before moving them to quarantine. **Unfollow**, **retire lesson** and **retire person** set individual histories aside and keep the underlying sources.
+
+## What's new in Magpie
+
+| Version | Changes on main |
+| --- | --- |
+| [0.8](https://github.com/DanRWilloughby/magpie/pull/8) | Compare, debate or get advice on one decision using three or more saved perspectives. |
+| [0.7](https://github.com/DanRWilloughby/magpie/pull/7) | Build dated profiles and optionally discover new public sources through last30days. |
+| [0.6](https://github.com/DanRWilloughby/magpie/pull/6) | Save a learning attempt and apply the lesson in a new scenario. |
+| [0.5.1](https://github.com/DanRWilloughby/magpie/pull/5) | Find nearby passages and distinguish direct answers from related examples. |
+| [0.5](https://github.com/DanRWilloughby/magpie/pull/4) | Follow a question and compare new evidence with the last saved answer. |
+| [0.4](https://github.com/DanRWilloughby/magpie/pull/3) | Develop angles, briefs and short drafts from reading. |
+| [0.3](https://github.com/DanRWilloughby/magpie/pull/2) | Ask, learn, take a quiz or compare saved research with your sources. |
+| [0.2](https://github.com/DanRWilloughby/magpie/pull/1) | Share a library across clients and protect captures during retries and upgrades. |
 
 ## The original v0.1 release
 
@@ -154,9 +178,9 @@ A folder of markdown. That's the whole trick: transcripts, frame manifests, doss
 - [x] **Maintenance verbs** — doctor, forget, digest + the voice seam ([read them](skills/magpie/SKILL.md))
 - [x] **v0.1** — install via plugin marketplace and skills.sh (see [Install](#install))
 
-## What Magpie will never do
+## What stays local
 
-No accounts. No cloud sync. No server. No team features. Search uses local text and optional alternative phrases. Local-first is the point.
+The library needs no Magpie account or hosted database. The reader searches local files. Your assistant may process material you share with it. Fetching a link, using external transcription and running **discover live** can send data to other services. Writing commands leave drafts in chat.
 
 ## License
 

@@ -34,6 +34,9 @@ class SetupTests(unittest.TestCase):
         self.install("--client", "both")
         for client in [self.claude, self.codex]:
             self.assertTrue((client / "SKILL.md").is_file())
+            for guide in ("cheat-sheet.html", "cheat-sheet.pdf"):
+                self.assertEqual((client / "assets" / guide).read_bytes(),
+                                 (ROOT / "skills/magpie/assets" / guide).read_bytes())
             self.assertTrue((client / "assets/board.md").is_file())
             self.assertTrue((client / "scripts/recall/board.py").is_file())
             self.assertTrue((client / "assets/people.md").is_file())
@@ -89,6 +92,18 @@ class SetupTests(unittest.TestCase):
         for name in ["CLAUDE.md", "AGENTS.md", "queue.md", "log.md", "index.md", "LIBRARY.md"]:
             self.assertTrue((self.library / name).is_file())
         self.assertFalse(self.claude.exists())
+
+    def test_missing_guide_leaves_the_existing_installation_in_place(self) -> None:
+        self.install()
+        marker = self.claude / "SKILL.md"
+        marker.write_text("Previous installation")
+        for guide in ("cheat-sheet.html", "cheat-sheet.pdf"):
+            with self.subTest(guide=guide):
+                package = self.home / guide
+                shutil.copytree(ROOT / "skills", package / "skills", ignore=shutil.ignore_patterns(guide))
+                script = shutil.copy(ROOT / "install.sh", package)
+                self.run_setup(str(script), success=False)
+                self.assertEqual(marker.read_text(), "Previous installation")
 
     def test_invalid_client_has_no_side_effects(self) -> None:
         self.install("--client", "typo", success=False)

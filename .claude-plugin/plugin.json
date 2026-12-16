@@ -1,7 +1,7 @@
 {
   "name": "magpie",
   "version": "0.8.0",
-  "description": "A plain-markdown memory for everything your AI agent reads and watches. One front door (/magpie), five lenses (learn, research, steal, rival, content), a library you own.",
+  "description": "Save videos, articles and competitor research in a local Markdown library. Find cited passages, practice a lesson, compare perspectives in Boardroom or turn reading into a writing brief. Includes an interactive cheat sheet and a printable PDF.",
   "author": { "name": "Daniel Willoughby", "url": "https://github.com/DanRWilloughby" },
   "homepage": "https://github.com/DanRWilloughby/magpie",
   "license": "MIT",
