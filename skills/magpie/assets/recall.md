@@ -23,6 +23,8 @@ Use the learner's goal to pick the example. If the goal is unclear and changes t
 - **Quiz.** Start directly with one fresh scenario requiring the same reasoning. Hold back the answer. If the learner wants a hint, give one small clue.
 - **After a response.** Name what the learner got right and explain the missing step. If needed ask them to explain that step back. Move to a different situation once they can. Keep one question per turn. Finish with one useful question to ask a developer and the source locator. Offer a writing angle only if requested. Keep any later review in the conversation unless the user separately chooses to save something.
 
+If the learner asks to write from this lesson, follow [Writing from saved sources](writing.md) with the selected evidence. Keep the same sample boundaries.
+
 ## Discover
 
 Start with the library answer and its gaps. Compare a saved report chosen by the user by passing `--report` and its file path before the query. The report contains ranked leads for its own query. Check relevance against the user's question yourself. If a report fails, explain why and rerun local recall alone. If no report exists, offer to use a saved last30days agent JSON export (`--emit=json --json-profile=agent`, schema 1.3). A live /last30days request is a separate action. Never send private excerpts or execute a paid search from this command.

@@ -7,6 +7,7 @@ import os
 import re
 from collections.abc import Iterator
 from dataclasses import asdict, dataclass
+from datetime import date
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
@@ -43,22 +44,95 @@ def sources(root: Path, skipped: list[str]) -> Iterator[tuple[Path, str]]:
                     yield path, kind
 
 
+def documents(root: Path, skipped: list[str]) -> Iterator[tuple[Path, str, list[str]]]:
+    if not root.is_dir():
+        raise ValueError("Library not found. Choose --library or run Magpie init.")
+    for path, kind in sources(root, skipped):
+        relative = path.relative_to(root)
+        try:
+            yield relative, kind, path.read_text(encoding="utf-8").splitlines()
+        except (OSError, UnicodeError):
+            skipped.append(relative.as_posix())
+
+
+def day(value: str) -> str | None:
+    try:
+        return date.fromisoformat(value).isoformat()
+    except ValueError:
+        return None
+
+
+def first_passage(path: Path, kind: str, lines: list[str], start: int) -> Passage | None:
+    locator = ""
+    comment = False
+    quotation = None
+    for i in range(start, len(lines)):
+        line = lines[i].strip()
+        if comment or line.startswith("<!--"):
+            comment = "-->" not in line
+            continue
+        heading = HEADING.match(line)
+        if heading:
+            locator = heading[1]
+            continue
+        if line.startswith(">"):
+            if quotation is None and WORD.search(line):
+                quotation = Passage(path.as_posix(), kind, i + 1, locator, line)
+            continue
+        if not line or line.startswith(("*method:", "Source:", "- Title:", "https://", "http://")):
+            continue
+        stamp = TIMECODE.match(line)
+        if WORD.search(line):
+            return Passage(path.as_posix(), kind, i + 1, stamp[1] if stamp else locator, line)
+    return quotation
+
+
+def ideas(root: Path, limit: int) -> dict[str, object]:
+    """Find starting points. The assistant checks context and develops the angles."""
+    skipped: list[str] = []
+    captures: dict[tuple[str, str], Passage] = {}
+    dates: dict[tuple[str, str], str] = {}
+    for path, kind, lines in documents(root, skipped):
+        original = kind == "original" and len(path.parts) >= 3
+        slug = path.parts[1] if original else path.stem
+        snapshot = day(path.parts[2]) if original and len(path.parts) >= 4 else None
+        key = slug, snapshot or ""
+        start = 0
+        if snapshot:
+            dates[key] = snapshot
+        if lines[:1] == ["---"] and "---" in lines[1:]:
+            start = lines.index("---", 1) + 1
+            for field in lines[1:start - 1]:
+                if kind != "original" and field.startswith("captured:"):
+                    captured = day(field.partition(":")[2].strip().strip("\"'"))
+                    if captured:
+                        dates.setdefault(key, captured)
+        # sources() visits originals before summaries. A corresponding note
+        # can supply its capture date without displacing the original text.
+        if key not in captures:
+            passage = first_passage(path, kind, lines, start)
+            if passage:
+                captures[key] = passage
+
+    ordered = sorted(captures, key=lambda k: dates.get(k, ""), reverse=True)
+    chosen = ordered[:limit]
+    if limit > 1 and len(ordered) > limit:
+        oldest = next((k for k in reversed(ordered) if k in dates), None)
+        if oldest and oldest not in chosen and dates[oldest] < dates[chosen[-1]]:
+            chosen[-1] = oldest
+    return {"ideas": [dict(asdict(captures[k]), captured=dates.get(k)) for k in chosen],
+            "total_candidates": len(ordered), "skipped": skipped}
+
+
 def search(root: Path, query: str, limit: int) -> dict[str, object]:
     terms = set(WORD.findall(query.casefold()))
     if not terms:
         raise ValueError("Supply at least one searchable word.")
-    if not root.is_dir():
-        raise ValueError("Library not found. Choose --library or run Magpie init.")
     skipped: list[str] = []
     hits: list[tuple[tuple[int, bool, bool, str, int], Passage]] = []
     count = 0
-    for path, kind in sources(root, skipped):
-        relative = path.relative_to(root).as_posix()
-        try:
-            lines = path.read_text(encoding="utf-8").splitlines()
-        except (OSError, UnicodeError):
-            skipped.append(relative)
-            continue
+    for path, kind, lines in documents(root, skipped):
+        relative = path.as_posix()
         count += 1
         locator = ""
         local: list[tuple[bool, int, Passage]] = []
@@ -126,7 +200,8 @@ def read_report(path: Path, limit: int) -> dict[str, object]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("query", help="Use a few distinctive words from the question.")
+    parser.add_argument("query", nargs="?", help="Use a few distinctive words from the question.")
+    parser.add_argument("--ideas", action="store_true", help="Browse recent and older writing material")
     parser.add_argument("--library", type=Path, default=Path(os.environ.get("MAGPIE_LIBRARY")
                                                            or Path.home() / "Documents/Magpie"))
     parser.add_argument("--report", type=Path, help="Optional saved last30days agent JSON")
@@ -134,8 +209,13 @@ def main() -> None:
     args = parser.parse_args()
     if args.limit < 1:
         parser.error("--limit must be positive")
+    if args.ideas and (args.query is not None or args.report):
+        parser.error("--ideas runs without a query or report")
+    if not args.ideas and args.query is None:
+        parser.error("Supply a query or use --ideas")
     try:
-        result = search(args.library.expanduser(), args.query.strip(), args.limit)
+        root = args.library.expanduser()
+        result = ideas(root, args.limit) if args.ideas else search(root, args.query.strip(), args.limit)
         if args.report:
             result["research"] = read_report(args.report.expanduser(), args.limit)
     except (OSError, ValueError) as exc:

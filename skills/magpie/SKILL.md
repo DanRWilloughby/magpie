@@ -1,13 +1,15 @@
 ---
 name: magpie
-description: Magpie. Use for /magpie, $magpie, questions about saved sources, teaching or quizzing from a passage, comparing a last30days report, learning from a video, researching a competitor, or processing the queue. Supports ask, teach, quiz, discover, init, doctor, demo, start, forget and digest.
+description: Magpie. Use for /magpie, $magpie, questions about saved sources, teaching or quizzing from a passage, comparing a last30days report, learning from a video, researching a competitor, or processing the queue. Supports ideas, brief, tweet, ask, teach, quiz, discover, init, doctor, demo, start, forget and digest.
 ---
 
 # Magpie
 
 Resolve the skill directory from this file. Resolve the shared library from MAGPIE_LIBRARY, default ~/Documents/Magpie. Both Claude and Codex use the same data. Read the library rules before writing. If both clients are active, finish notes, index and queue edits in one before changing those files in the other. Only the media recorder coordinates competing jobs.
 
-**Handle commands before onboarding.** Never run onboarding during ask, teach, quiz, discover, demo, doctor, init, digest or forget.
+**Handle commands before onboarding.** Never run onboarding during ideas, brief, tweet, ask, teach, quiz, discover, demo, doctor, init, digest or forget.
+
+- **ideas**, **brief** or **tweet** — follow [Writing from saved sources](assets/writing.md) and the hard walls below, then stop. Route “what should I write about?” and “turn that lesson into a post” here. These commands work in chat without writing to the library or posting.
 
 - **ask**, **teach**, **quiz** or **discover** — follow [Questions and lessons](assets/recall.md) and the hard walls below, then stop. Route natural questions about earlier reading and requests like “teach me what the developer meant” here too. A supplied passage is enough to teach. Never initialize, capture, write, fetch a URL or process the queue during these read-only commands.
 

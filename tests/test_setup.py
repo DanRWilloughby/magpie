@@ -37,6 +37,7 @@ class SetupTests(unittest.TestCase):
             self.assertTrue((client / "scripts/capture/capture.py").is_file())
             self.assertTrue((client / "scripts/recall/recall.py").is_file())
             self.assertTrue((client / "assets/recall.md").is_file())
+            self.assertTrue((client / "assets/writing.md").is_file())
             self.assertTrue((client / "assets/sample/raw/lecture/transcript.md").is_file())
         for name in ["index.md", "queue.md", "log.md", "CLAUDE.md", "AGENTS.md", "voice.md",
                      "notes/test.md", "raw/test.txt", "profile.md", "rivals/test.md", "digests/test.md"]:

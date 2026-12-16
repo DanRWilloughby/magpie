@@ -117,6 +117,57 @@ class RecallTests(unittest.TestCase):
         self.assertEqual(result["files_searched"], 1)
         self.assertEqual([(m["line"], m["locator"]) for m in result["matches"]], [(3, "1:27")])
 
+    def test_ideas_pair_recent_work_with_an_older_source(self) -> None:
+        for day in ["2026-01-01", "2026-12-09", "2026-12-14", "2026-12-15"]:
+            self.put(f"raw/site/{day}/pages.md", f"## Changes\nA different release on {day}.")
+        result = self.run_cli("--ideas", "--limit", "3")
+        self.assertEqual([item["captured"] for item in result["ideas"]],
+                         ["2026-12-15", "2026-12-14", "2026-01-01"])
+        self.assertEqual(result["total_candidates"], 4)
+        self.assertEqual(result["ideas"][0]["line"], 2)
+
+    def test_ideas_use_original_evidence_with_the_notes_capture_date(self) -> None:
+        self.put("notes/lesson.md", "---\ncaptured: 2026-10-02\n---\nA secondary opinion.")
+        self.put("raw/lesson/transcript.md", "# Session\n**[0:43]** A reply was lost.")
+        self.put("profile.md", "My own thoughts are private.")
+        self.put("raw/.partial/secret.md", "No hidden evidence.")
+        self.put(".trash/notes/old.md", "An abandoned draft.")
+        item, = self.run_cli("--ideas")["ideas"]
+        self.assertEqual((item["path"], item["line"], item["locator"]),
+                         ("raw/lesson/transcript.md", 2, "0:43"))
+        self.assertEqual(item["captured"], "2026-10-02")
+
+    def test_raw_article_cannot_supply_its_own_capture_date(self) -> None:
+        self.put("raw/story/article.md", "---\ncaptured: 2020-01-01\n---\nA new article.")
+        self.put("notes/story.md", "---\ncaptured: 2026-12-10\n---\nMy notes.")
+        item, = self.run_cli("--ideas")["ideas"]
+        self.assertEqual(item["captured"], "2026-12-10")
+        self.assertEqual(item["kind"], "original")
+
+    def test_quotation_is_a_fallback_when_no_prose_exists(self) -> None:
+        self.put("notes/story.md", "# Excerpt\n> A useful observation.")
+        item, = self.run_cli("--ideas")["ideas"]
+        self.assertEqual(item["passage"], "> A useful observation.")
+        self.assertEqual(item["line"], 2)
+
+    def test_ideas_report_no_evidence_and_keep_unknown_dates_unknown(self) -> None:
+        self.put("notes/empty.md", "---\nsource: https://example.org\n---\n# Just a title")
+        self.assertEqual(self.run_cli("--ideas")["ideas"], [])
+        self.put("notes/full.md", "---\ncaptured: 2026-02-31\n---\n# Title\nA short idea.")
+        item, = self.run_cli("--ideas")["ideas"]
+        self.assertIsNone(item["captured"])
+        self.assertEqual(item["passage"], "A short idea.")
+
+    def test_ideas_do_not_treat_page_titles_as_substantive_evidence(self) -> None:
+        self.put("raw/demo/pages.md", "## Plans\n- Title: Products\nTrial lasts one day.")
+        item, = self.run_cli("--ideas")["ideas"]
+        self.assertEqual(item["passage"], "Trial lasts one day.")
+
+    def test_ideas_preserve_the_public_search_contract(self) -> None:
+        self.run_cli("--ideas", "topic", success=False)
+        self.run_cli("--ideas", "--report", str(self.report), success=False)
+        self.run_cli(success=False)
+
     def test_unsupported_reports_rejected(self) -> None:
         for doc in ["not-json", "[]", '{"schema_version":"9.0","results":[]}',
                     '{"schema_version":"1.3","results":{}}']:
