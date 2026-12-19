@@ -73,6 +73,7 @@ class Goal:
         self.steps: list[Step] = []
         self.decisions: dict[int, Row] = {}
         self.faculty: list[str] = []
+        self.seen: list[str] = []
         self.paused = False
         self.snoozed_until: date | None = None
         self.version = len(rows)
@@ -101,6 +102,7 @@ class Goal:
                 self.snoozed_until = date.fromisoformat(row["until"])
             elif action == "faculty":
                 self.faculty = row["people"]
+                self.seen = row["seen"]
             else:
                 raise ValueError("Unknown goal record. Check the library before continuing.")
 

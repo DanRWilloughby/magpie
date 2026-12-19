@@ -1,0 +1,16 @@
+# Taking one question with you
+
+Keep the full Magpie library on your own computer. The local skill can make a suggestion during a visit after you turn check-ins on. You can also choose one question for a private assistant conversation. This is a manual transfer. No background service, automatic sync or app account is needed.
+
+1. In the desk choose **Check-ins**, turn them on, choose a recipient and date and preview the exact text. Check the question itself for names, sensitive details and hints. A title, source or past answer is never attached automatically. Personal wording inside a question is still personal.
+2. If you want this question to leave your device, reserve it. Copy just the approved message to the private conversation you chose. A reservation counts against that date even if you decide to keep the message private.
+3. If the assistant is active on that day, it can bring up the question during a relevant conversation. The date is advisory on another device. Nothing here makes a cloud assistant wake up or guarantees delivery.
+4. Paste its reply into the local desk. Check the preview. An expired question, changed lesson or paused permission prevents import. You decide whether to record a practice attempt or observation. Never paste an assistant reply into a terminal.
+
+**Duet.** The [one-question skill](one-question/SKILL.md) contains instructions only. A dated message alone also works as a one-off prompt. If using a Mac folder, give the host only a dedicated folder for the one exported question, never the library or the release bundle. [Duet access and scope](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet) and [custom skills](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills).
+
+**Grok Bot.** See [the private rehearsal](Grok-Bot.md). Keep answers and questions out of shared skills. [Grok Bot skills and their sharing rules](https://docs.grok.com/grok-bot/skills-routines-and-automations).
+
+**Changing your mind.** Turn off check-ins in the desk. This blocks future suggestions and invalidates pending replies locally. Ask the other assistant to drop any question it has already received. A message you copied out cannot be recalled from this library. Only a host's own controls can clear its history.
+
+The two handoff formats have a local test. Neither provider has been enabled or tested in a signed-in account as part of this release candidate.
