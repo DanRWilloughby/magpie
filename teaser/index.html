@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <meta name="theme-color" content="#a6d9ee">
+ <meta name="description" content="A personal learning experiment by Dan Willoughby. Try using one idea in two different photographs.">
+ <meta name="robots" content="noindex,nofollow">
+ <title>Ask me tomorrow. · Dan Built This</title>
+ <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Ccircle cx='15' cy='15' r='15' fill='%2314262d'/%3E%3Ccircle cx='15' cy='15' r='8' fill='%23f25127'/%3E%3C/svg%3E">
+ <!--SITE-TYPE-->
+ <link rel="stylesheet" href="story.css">
+ <script src="world.js" defer></script>
+ <script src="story.js" defer></script>
+</head>
+<body data-scene="cover">
+ <header class="top">
+  <button type="button" class="wordmark" data-do="home" aria-label="Dan Built This, return to the beginning">Dan Built This<span>.</span></button>
+  <div class="tools">
+   <button type="button" data-do="back" class="quiet" hidden>Back</button>
+   <button type="button" data-do="about" class="quiet">About</button>
+   <button type="button" data-do="motion" class="motion" aria-label="Pause motion">
+    <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M4 3h3v12H4zM11 3h3v12h-3z"/></svg>
+   </button>
+  </div>
+ </header>
+ <main id="film">
+  <div id="scene" aria-hidden="true">
+   <canvas id="world"></canvas><div id="grain"></div>
+   <div class="finder"><i></i><i></i><i></i><i></i><div id="setting"></div><span id="frame"></span></div>
+  </div>
+  <div id="story"></div>
+ </main>
+ <dialog aria-labelledby="aboutTitle">
+  <button class="round" data-do="dismiss" type="button" aria-label="Close about">×</button>
+  <div class="inside">
+   <div class="eyebrow">A project by Dan Willoughby</div>
+   <h2 id="aboutTitle">Why ask again?</h2>
+   <p>A note on shutter speed is easy to find. Recognizing when it might help you photograph a train is harder.</p>
+   <p>Magpie is a personal learning tool. Tell it what you’re trying to do, or let it look for a shared subject in things you choose. It can bring one idea back as a question, then show you where it came from.</p>
+   <p>You can compare a few people’s views on a decision. Keep the choice you made and come back to record what happened.</p>
+   <h3>Your call</h3>
+   <p>The library stays on your computer. Check-ins start off. You can take a single question to a private assistant. This little exercise sends nothing and saves nothing about you.</p>
+   <h3>About the pictures</h3>
+   <p>The two exposures are illustrations. They isolate relative motion. Light, distance and how steadily you follow a subject all matter with a real camera. The dates and assistant are part of the example.</p>
+   <p>Further reading from <a target="_blank" rel="noopener noreferrer" href="https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/capturing-or-freezing-motion-in-photos">Nikon on photographing movement</a>.</p>
+   <button type="button" class="primary" data-do="dismiss">Back to the story&nbsp; ↗</button>
+  </div>
+ </dialog>
+ <noscript>Two photographs and a lesson in movement. Turn on JavaScript to try it. No camera or network access is needed.</noscript>
+</body>
+</html>
