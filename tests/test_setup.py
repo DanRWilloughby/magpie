@@ -69,6 +69,40 @@ class SetupTests(unittest.TestCase):
         self.assertEqual((ROOT / "LIBRARY.md").read_bytes(),
                          (ROOT / "skills/magpie/assets/library-starter/LIBRARY.md").read_bytes())
 
+    def test_desk_and_agent_support_survive_a_local_upgrade(self) -> None:
+        self.install("--client", "both")
+        capture = self.library / "raw" / "camera"
+        capture.mkdir()
+        (capture / "clip.md").write_text("Use a fast shutter")
+        goal = {"title": "Photograph motion", "purpose": "Make a field guide", "steps": [{
+            "title": "Shutter", "source": {"path": "raw/camera/clip.md", "line": 1}, "question": "Freeze a bird?",
+        }]}
+        for client in (self.claude, self.codex):
+            for file in ("assets/desk/desk.html", "assets/desk/desk.js", "assets/desk/actions.js",
+                         "assets/desk/mark.svg", "assets/desk/desk.css", "assets/desk/art.js",
+                         "assets/learning.md", "scripts/recall/desk.py", "scripts/recall/checkins.py"):
+                self.assertTrue((client / file).is_file(), file)
+        subprocess.run(["python3", str(self.claude / "scripts/recall/learn.py"), "goal", "motion",
+                        "--version", "0"], cwd=self.home, env=self.env, input=json.dumps(goal),
+                       text=True, capture_output=True, check=True)
+        old = {p: p.read_bytes() for p in self.library.rglob("*") if p.is_file()}
+        self.install("--client", "both")
+        self.assertEqual(old, {p: p.read_bytes() for p in self.library.rglob("*") if p.is_file()})
+        asked = subprocess.run(["python3", str(self.codex / "scripts/recall/learn.py"), "next"],
+                               cwd=self.home, env=self.env, text=True, capture_output=True, check=True)
+        self.assertEqual(json.loads(asked.stdout)["question"], "Freeze a bird?")
+        self.assertNotIn("fast shutter", asked.stdout)
+
+    def test_incomplete_desk_package_does_not_touch_either_client(self) -> None:
+        self.install("--client", "both")
+        marker = self.claude / "SKILL.md"
+        marker.write_text("Prior install")
+        target = self.home / "partial"
+        shutil.copytree(ROOT / "skills", target / "skills", ignore=shutil.ignore_patterns("actions.js"))
+        installer = shutil.copy(ROOT / "install.sh", target)
+        self.run_setup(str(installer), "--client", "both", success=False)
+        self.assertEqual(marker.read_text(), "Prior install")
+
     def test_upgrade_carries_existing_rules_to_the_second_client(self) -> None:
         self.library.mkdir()
         (self.library / "CLAUDE.md").write_text("Keep sensitive notes offline")

@@ -2,6 +2,14 @@
 
 Use a disposable home and fictional material. Run the full automated suite before pushing. For each changed interaction, install the candidate and try the user request in Claude Code and Codex. A direct script test verifies the reader. A client test verifies what someone actually hears. Record whether the skill was discovered or loaded explicitly.
 
+## Personal learning
+
+Open **desk sample**. Predict before revealing. Give the same question for the next attempt and confirm Magpie asks for a different situation. Try the wrong setting, record what you would change and connect a new question to an existing passage. Decide, record an outcome and keep a method only after the outcome. Restart the sample. Your changes should be gone.
+
+In a disposable library, save two excerpts on the same subject. Choose just those files. Inspect a suggested interest and turn one line into a goal. Include an unanswered question, pause the goal, then resume it. Using both clients, verify an earlier version cannot overwrite a later answer. Move a source aside and confirm practice leaves a gap. Include affected goals and preferences in a forget preview.
+
+Check-ins start off. Bring up a relevant subject on an enabled visit. A second visit that day must be quiet. Reserve a later date for a private assistant. Read the exact proposed message and decline the first one. No date is consumed on preview. Confirm the recipient, date, question and lack of old answers or automatic library attachments before agreeing. Follow [the private handoff test](../agents/README.md) with invented material only if the host trial is authorized. Separate local protocol tests from a real assistant conversation in the result.
+
 ## Cheat sheet
 
 Open `skills/magpie/assets/cheat-sheet.html` locally. For each option in **Copy for**, check the copied prompts against the README command table. Use a simulated clipboard for automated checks. Test the manual copy dialog with clipboard access blocked. Opening the page and copying a live discovery prompt must make no network requests.

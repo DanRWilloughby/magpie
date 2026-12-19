@@ -2,19 +2,19 @@
   "name": "magpie",
   "owner": { "name": "Daniel Willoughby", "url": "https://github.com/DanRWilloughby" },
   "metadata": {
-    "description": "Magpie — a plain-markdown memory for everything your AI agent reads and watches.",
-    "version": "0.8.0"
+    "description": "Magpie helps you use what you saved. Practice and decisions stay in your own Markdown library.",
+    "version": "1.0.0"
   },
   "plugins": [
     {
       "name": "magpie",
       "source": "./",
-      "description": "Save videos, articles and competitor research in a local Markdown library. Find cited passages, practice a lesson, compare perspectives in Boardroom or turn reading into a writing brief. Includes an interactive cheat sheet and a printable PDF.",
-      "version": "0.8.0",
+      "description": "Keep a local Markdown library. Use saved passages to practice a new question, make a decision and check the result. Open the visual desk, compare sources or choose one question for an assistant.",
+      "version": "1.0.0",
       "author": { "name": "Daniel Willoughby" },
       "license": "MIT",
       "category": "productivity",
-      "keywords": ["memory", "knowledge-capture", "video", "competitor-analysis", "local-first"]
+      "keywords": ["memory", "knowledge-capture", "personal-learning", "video", "competitor-analysis", "local-first"]
     }
   ]
 }
