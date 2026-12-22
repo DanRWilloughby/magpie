@@ -82,6 +82,62 @@ class RoundtableTests(LibraryCase):
                 self.table("start", 0, {**self.plan, **change}, error=msg)
         self.assertFalse((self.root / "roundtables").exists())
 
+    def test_a_query_cannot_echo_the_whole_question_with_punctuation_removed(self) -> None:
+        for action in ["preview", "recent"]:
+            query = "Kit   private marker retry"
+            if action == "preview":
+                self.table(action, data={**self.plan, "queries": [{"person": "Kit", "query": query}]},
+                           error="private")
+            else:
+                self.table("start", 0, self.plan)
+                self.table(action, 1, {"query": query}, error="private")
+
+    def test_transcript_heading_cannot_support_a_position(self) -> None:
+        data = study()
+        data["points"][0]["source"]["line"] = 1
+        self.table("draft", data={**self.plan, **data}, error="utterance")
+
+    def test_changed_article_cannot_be_recaptured_or_reviewed_as_fresh(self) -> None:
+        url = "https://example.org/post"
+        start = self.table("start", 0, {**self.plan, "items": [{"person": "Kit", "url": url}]})
+        folder = self.root / "raw" / start["items"][0]["slug"]
+        folder.mkdir()
+        (folder / "article.md").write_text("Edited")
+        (folder / "source.md").write_text(f"- url: {url}\n- title: Post\n- sha256: bad\n")
+        result = self.table("capture", 1)
+        self.assertEqual(result["items"][0]["status"], "failed")
+        data = study()
+        data["points"][0]["source"] = {"path": f"raw/{folder.name}/article.md", "line": 1}
+        self.table("brief", result["version"], data, error="changed")
+
+    def test_desk_rechecks_passages_and_exposes_only_read_actions(self) -> None:
+        from datetime import date
+
+        from desk import Desk
+        address = "http://127.0.0.1:12345"
+        desk = Desk(self.root, address, sample=False)
+        headers = {"Origin": address, "Host": desk.host, "X-Magpie": desk.key,
+                   "Content-Type": "application/json"}
+
+        def read(action: str, expected: int = 200) -> dict[str, Any]:
+            packet = json.dumps({"action": action, "name": "retry"}).encode()
+            status, _, raw = desk.route("POST", "/api", headers, packet, date.today())
+            self.assertEqual(status, expected, raw[:120])
+            value: dict[str, Any] = json.loads(raw)
+            return value
+
+        self.assertEqual(read("roundtables")["roundtables"], [])
+        self.table("start", 0, self.plan)
+        self.table("brief", 1, study())
+        before = snapshot(self.root)
+        self.assertEqual(read("roundtables")["roundtables"][0]["slug"], "retry")
+        self.assertEqual(read("roundtable")["brief"]["covered"], 1)
+        for action in ("recent", "capture", "retire", "roundtable-retire"):
+            read(action, 400)
+        self.assertEqual(snapshot(self.root), before)
+        self.source.unlink()
+        self.assertNotIn("Reuse the key", str(read("roundtable")))
+
     def test_recent_discovery_is_opt_in_and_cannot_erase_a_brief(self) -> None:
         with patch.dict(os.environ, HOME=str(self.root.parent)):
             engine = self.root.parent / ".agents/skills/last30days/scripts/last30days.py"

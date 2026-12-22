@@ -7,7 +7,7 @@ from pathlib import Path
 
 from connections import SLUG
 from people import timeline
-from recall import link_identity, search
+from recall import search
 from records import Data, append, entries, names, refers_to, required
 
 
@@ -95,13 +95,16 @@ class Sessions:
         return {"person": name, "profiles": matches,
                 "passages": search(self.root, name, 4)["matches"]}
 
-    def review(self, names: list[str], data: Data, items: list[Data]) -> Data:
+    def review(self, names: list[str], data: Data) -> Data:
         from roundtable_evidence import seal
         saved = seal(self.root, names, data)
         for point in saved["points"]:
             path = point["source"]["path"]
             folder = self.root / Path(path).parent
             info = metadata(folder)
+            if Path(path).name == "article.md":
+                from public_article import verify_article
+                verify_article(self.root / path, info)
             for field, key in (("url", "url"), ("captured", "fetched")):
                 if info.get(key):
                     if point.get(field) and point[field] != info[key]:
@@ -121,14 +124,22 @@ class Sessions:
             if not SLUG.fullmatch(folder.name):
                 continue
             info = metadata(folder)
-            if link_identity(info.get("url", "")) != link_identity(item["url"]):
+            if info.get("url") != item["url"]:
                 continue
-            for file in ("article.md", "transcript.md"):
-                body = folder / file
-                if body.is_file() and not body.is_symlink() and body.read_text().strip():
-                    return {"slug": folder.name, "url": info["url"], "title": info.get("title", folder.name),
+            article = item["reader"] == "article"
+            body = folder / ("article.md" if article else "transcript.md")
+            if body.is_symlink() or not body.is_file() or not body.read_text().strip():
+                continue
+            result: Data = {"slug": folder.name, "url": info["url"], "title": info.get("title", folder.name),
                             "path": body.relative_to(self.root).as_posix(),
                             "captured": info.get("fetched"), "reused": True}
+            if article:
+                from public_article import verify_article
+                verify_article(body, info)
+            else:
+                from roundtable_evidence import caption_origin
+                result["captions"] = caption_origin(body)
+            return result
         return None
 
     def record(self, item: Data) -> None:

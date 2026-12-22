@@ -1,6 +1,7 @@
 """One learner-controlled research session. No provider runs during a read."""
 from __future__ import annotations
 
+import re
 from copy import deepcopy
 from typing import Protocol
 
@@ -16,7 +17,7 @@ class Library(Protocol):
     def candidates(self, name: str) -> Data: ...
     def history(self, slug: str) -> list[Data]: ...
     def save(self, slug: str, version: int, state: Data) -> None: ...
-    def review(self, names: list[str], data: Data, items: list[Data]) -> Data: ...
+    def review(self, names: list[str], data: Data) -> Data: ...
     def render(self, names: list[str], sealed: Data) -> Data: ...
     def existing(self, item: Data) -> Data | None: ...
     def record(self, item: Data) -> None: ...
@@ -53,22 +54,57 @@ def person(row: Data, state: Data) -> str:
     return name
 
 
+def check_query(question: str, query: str) -> None:
+    private = re.findall(r"\w+", question.casefold())
+    public = re.findall(r"\w+", query.casefold())
+    if not query.isprintable() or not public or (private and any(
+            public[i:i + len(private)] == private for i in range(len(public)))):
+        raise ValueError("Provide public keywords without the private question.")
+
+
 def queries(state: Data, data: Data) -> list[Data]:
     result: list[Data] = []
     for row in rows(data, "queries"):
         name = person(row, state)
         query = required(row, "query")
-        if not query.isprintable() or state["question"].casefold() in query.casefold():
-            raise ValueError("Provide public keywords without the private question.")
+        check_query(state["question"], query)
         if any(q["person"] == name for q in result):
             raise ValueError("Use one approved public search per person.")
         result.append({"person": name, "query": query, "status": "pending"})
     return result
 
 
-class Roundtable:
-    def __init__(self, library: Library, readers: Readers):
+class Briefs:
+    """Read access for Desk. Never constructs a network reader."""
+
+    def __init__(self, library: Library):
         self.library = library
+
+    def list(self) -> Data:
+        summaries = []
+        for key in self.library.slugs():
+            latest = self.library.history(key)[-1]
+            summaries.append({"slug": key, "question": latest["question"],
+                              "names": latest["names"], "updated": latest["saved_at"],
+                              "has_brief": "sealed" in latest})
+        return {"roundtables": sorted(summaries, key=lambda s: s["updated"], reverse=True)}
+
+    def show(self, slug: str) -> Data:
+        history = self.library.history(slug)
+        if not history:
+            raise ValueError("This roundtable is unavailable.")
+        return self.view(history[-1], len(history))
+
+    def view(self, state: Data, version: int) -> Data:
+        result = {k: v for k, v in state.items() if k not in ("sealed", "saved_at")}
+        if "sealed" in state:
+            result["brief"] = self.library.render(state["names"], state["sealed"])
+        return {**result, "version": version}
+
+
+class Roundtable(Briefs):
+    def __init__(self, library: Library, readers: Readers):
+        super().__init__(library)
         self.readers = readers
 
     def extend(self, state: Data, data: Data) -> None:
@@ -104,34 +140,21 @@ class Roundtable:
         self.extend(state, {"limit": 2, **data})
         return state
 
-    def view(self, state: Data, version: int) -> Data:
-        result = {k: v for k, v in state.items() if k not in ("sealed", "saved_at")}
-        if "sealed" in state:
-            result["brief"] = self.library.render(state["names"], state["sealed"])
-        return {**result, "version": version}
-
     def run(self, action: str, slug: str, version: int | None, data: Data) -> Data:
         if action == "list":
-            summaries = []
-            for key in self.library.slugs():
-                history = self.library.history(key)
-                latest = history[-1]
-                summaries.append({"slug": key, "question": latest["question"],
-                                  "names": latest["names"], "updated": latest["saved_at"],
-                                  "has_brief": "sealed" in latest})
-            return {"roundtables": sorted(summaries, key=lambda s: s["updated"], reverse=True)}
+            return self.list()
+        if action == "show":
+            return self.show(slug)
         if action == "affected":
             return {"roundtables": self.library.affected(slug)}
         if action in ("preview", "draft"):
             state = self.initial(data)
             if action == "preview":
                 return {**state, "local": [self.library.candidates(n) for n in state["names"]]}
-            state["sealed"] = self.library.review(state["names"], data, [])
+            state["sealed"] = self.library.review(state["names"], data)
             return self.view(state, 0)
 
         history = self.library.history(slug)
-        if action == "show" and history:
-            return self.view(history[-1], len(history))
         if type(version) is not int or version != len(history):
             raise ValueError("Stale or missing version. Read the session before continuing.")
         if action == "start" and not history:
@@ -163,7 +186,7 @@ class Roundtable:
             elif action in ("recent", "report"):
                 version = self.discover(slug, version, state, action, data)
             elif action == "brief":
-                state["sealed"] = self.library.review(state["names"], data, state["items"])
+                state["sealed"] = self.library.review(state["names"], data)
             else:
                 raise ValueError("Unknown roundtable action.")
         else:
@@ -204,8 +227,7 @@ class Roundtable:
         batch: Data = {"origin": action, "status": "started", "leads": []}
         state.setdefault("recent", []).append(batch)
         if action == "recent":
-            if not value.isprintable() or state["question"].casefold() in value.casefold():
-                raise ValueError("Use approved public keywords without the private question.")
+            check_query(state["question"], value)
             batch["query"] = value
             self.library.save(slug, version, state)
             version += 1

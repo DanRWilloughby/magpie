@@ -6,6 +6,9 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from learning import Learning
+from people import timeline
+from roundtable_store import PublicReaders, Sessions
+from roundtables import Roundtable
 from shelf import Shelf
 
 ASSETS = Path(__file__).resolve().parents[2] / "assets"
@@ -66,3 +69,30 @@ def seed(root: Path, today: date) -> None:
     })
     past.run("settings", "", 0, {"sources": [motion, "raw/platform/excerpt.md", "raw/lecture/transcript.md"],
                                   "watch": ["shutter", "timeout"]})
+    practice_roundtable(root)
+
+
+def practice_roundtable(root: Path) -> None:
+    research = Roundtable(Sessions(root), PublicReaders(root))
+    names = ["River", "Kit", "Sage"]
+    research.run("start", "lost-order", 0, {
+        "question": "Should checkout retry a missing order automatically?", "names": names,
+    })
+    claims = [
+        "River changed position after duplicates. Automatic retries need a one-order guarantee.",
+        "Kit wants the buyer to choose, even when a duplicate is impossible.",
+        "Sage proposes comparing one automatic retry with a status screen.",
+    ]
+    points = []
+    for name, claim in zip(names, claims):
+        row = timeline(root, name.lower())["firsthand"][-1]
+        points.append({**row, "source": row, "topic": "Lost confirmations", "person": name,
+                       "claim": claim, "basis": f"Fictional practice excerpt credited to {name}."})
+    research.run("brief", "lost-order", 1, {
+        "points": points,
+        "comparisons": [{"topic": "Lost confirmations", "people": names,
+                         "finding": "River asks whether a retry is safe. Kit asks who gets to decide. "
+                                    "Sage offers a way to test the trade-off."}],
+        "takeaway": "Check whether the order went through before offering a second attempt.",
+        "experiment": "Try both flows with test orders. Count completed purchases and duplicates separately.",
+    })

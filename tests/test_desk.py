@@ -54,6 +54,18 @@ class DeskTests(unittest.TestCase):
         self.assertTrue(self.api({"action": "discoveries"})["interests"])
         self.assertFalse(data["preferences"]["visits"])
 
+    def test_practice_table_opens_local_evidence_then_withholds_stale_comparisons(self) -> None:
+        [table] = self.api({"action": "roundtables"})["roundtables"]
+        body = {"action": "roundtable", "name": table["slug"]}
+        brief = self.api(body)["brief"]
+        self.assertEqual(brief["covered"], 3)
+        self.assertTrue(brief["comparisons"])
+        (self.root / "raw/river/extracts.md").write_text("Changed")
+        changed = self.api(body)["brief"]
+        self.assertEqual(changed["covered"], 2)
+        self.assertEqual(changed["comparisons"], [])
+        self.assertTrue(changed["needs_review"])
+
     def test_every_new_desk_receives_a_distinct_key_and_static_assets_are_allowlisted(self) -> None:
         self.assertNotEqual(self.desk.key, Desk(self.root, ADDRESS, sample=True).key)
         for url in ("/", "/desk.css", "/desk.js", "/mark.svg"):

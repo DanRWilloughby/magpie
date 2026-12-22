@@ -13,7 +13,7 @@ from roundtables import participants, rows
 TRACKS = ("manual", "automatic", "unknown")
 
 
-def _captions(path: Path) -> str:
+def caption_origin(path: Path) -> str:
     receipt = path.with_name("receipt.json")
     if receipt.is_symlink() or not receipt.is_file():
         return "unknown"
@@ -39,7 +39,9 @@ def _point(root: Path, item: Data, ref: Data) -> Data:
         raise ValueError("Expected manual, automatic or unknown captions.")
     path = root / ref["path"]
     if path.name == "transcript.md":
-        captions = _captions(path)
+        if ref["passage"].lstrip().startswith(("#", "*method:")):
+            raise ValueError("Choose a spoken utterance from the transcript.")
+        captions = caption_origin(path)
     stamp = TIMECODE.match(ref["passage"])
     # The reviewer checks ownership, speaker and meaning in context. A fingerprint
     # only establishes that the original they reviewed hasn't changed.

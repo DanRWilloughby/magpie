@@ -17,6 +17,8 @@ from urllib.parse import urlsplit
 
 from learning import Learning
 from records import Data, library, required
+from roundtable_store import Sessions
+from roundtables import Briefs
 from sample import ASSETS, seed
 from shelf import Shelf
 
@@ -37,7 +39,7 @@ def respond(status: int, obj: Data) -> Reply:
     return status, "application/json", json.dumps(obj, ensure_ascii=False).encode()
 
 
-def request(service: Service, payload: bytes, today: date, sample: bool) -> Data:
+def request(service: Service, payload: bytes, today: date, sample: bool, briefs: Briefs) -> Data:
     obj = json.loads(payload)
     if not isinstance(obj, dict) or not isinstance(obj.get("data", {}), dict):
         raise TypeError("Expected an object.")
@@ -45,6 +47,10 @@ def request(service: Service, payload: bytes, today: date, sample: bool) -> Data
     name = obj.get("name", "")
     if not isinstance(name, str):
         raise TypeError("Choose a valid name.")
+    if action == "roundtables":
+        return briefs.list()
+    if action == "roundtable":
+        return briefs.show(name)
     if action == "home":
         return {"sample": sample, "day": today.isoformat(), **service.run("list"),
                 "next": service.run("next"), "preferences": service.run("preferences")}
@@ -57,6 +63,7 @@ class Desk:
         self.key = secrets.token_urlsafe(32)
         self.host = urlsplit(address).netloc
         self.shelf = Shelf(root)
+        self.briefs = Briefs(Sessions(root))
         self.lock = Lock()
 
     def route(self, method: str, path: str, headers: Mapping[str, str], body: bytes, today: date) -> Reply:
@@ -77,7 +84,7 @@ class Desk:
             return respond(413, {"error": "Choose a shorter excerpt."})
         try:
             with self.lock:
-                return respond(200, request(Learning(self.shelf, today), body, today, self.sample))
+                return respond(200, request(Learning(self.shelf, today), body, today, self.sample, self.briefs))
         except (ValueError, TypeError, KeyError, IndexError) as exc:
             return respond(400, {"error": str(exc)})
         except OSError:
