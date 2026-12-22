@@ -53,6 +53,8 @@ One numbered Markdown file under `learning/<goal>/` records each deliberate chan
 
 `preferences/checkins/` records selected files and opt-in choices. An enabled visit may reserve one question for the local calendar day. A prepared question stays local until you explicitly copy it. Turning off visits invalidates outstanding returns here. Clear a copy in another assistant separately. No timer runs. Changing a record requires its current version. If someone else saves first, reopen it.
 
+The optional decision companion uses this same daily slot. Its separate selection includes short quotes, citations and situations you approve. It records reservations and optional feedback labels. The conversation and your plan stay out of these records. Ask to pause the companion separately from practice visits. An approved message copied to another assistant discloses its quote immediately.
+
 Before quarantine, check the learning histories and preferences affected by the capture with `learn.py affected <slug>`. Show every affected folder including any unrelated items in it. Ask before moving them. Moving preferences resets the selections and reservation history. Keep each folder intact under the same relative path in the quarantine.
 
 ## People
