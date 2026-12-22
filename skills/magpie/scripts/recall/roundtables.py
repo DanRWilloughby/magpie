@@ -20,6 +20,7 @@ class Library(Protocol):
 
 
 class Readers(Protocol):
+    def leads(self, action: str, value: str) -> Data: ...
     def approved_url(self, reader: str, url: str) -> str: ...
     def capture(self, item: Data) -> Data: ...
 
@@ -77,9 +78,12 @@ class Roundtable:
             name = person(row, state)
             reader = row.get("reader", "article")
             origin = row.get("origin", "supplied")
-            if reader not in ("article", "video") or origin not in ("supplied", "host"):
-                raise ValueError("Use a supplied or host link and an article or video reader.")
+            if reader not in ("article", "video") or origin not in ("supplied", "host", "recent"):
+                raise ValueError("Choose an approved link origin and an article or video reader.")
             url = self.readers.approved_url(reader, required(row, "url"))
+            if origin == "recent" and not any(row["url"] == lead["url"]
+                    for batch in state.get("recent", []) for lead in batch.get("leads", [])):
+                raise ValueError("Choose a specific recent result.")
             if origin == "host" and not any(q["status"] == "issued" and q["person"] == name
                                             for q in state["queries"]):
                 raise ValueError("No public search issued for that participant.")
@@ -136,6 +140,8 @@ class Roundtable:
                 raise ValueError("No pending host searches. Use saved results or supply a link.")
             elif action == "capture":
                 return self.collect(slug, version, state)
+            elif action in ("recent", "report"):
+                version = self.discover(slug, version, state, action, data)
             elif action == "brief":
                 state["sealed"] = self.library.review(state["names"], data, state["items"])
             else:
@@ -145,6 +151,32 @@ class Roundtable:
         result = self.view(state, version + 1)
         self.library.save(slug, version, state)
         return result
+
+    def discover(self, slug: str, version: int, state: Data, action: str, data: Data) -> int:
+        value = required(data, "path" if action == "report" else "query")
+        batch: Data = {"origin": action, "status": "started", "leads": []}
+        state.setdefault("recent", []).append(batch)
+        if action == "recent":
+            if not value.isprintable() or state["question"].casefold() in value.casefold():
+                raise ValueError("Use approved public keywords without the private question.")
+            batch["query"] = value
+            self.library.save(slug, version, state)
+            version += 1
+        try:
+            report = self.readers.leads(action, value)
+            seen = {link_identity(i["url"]) for i in state["items"]}
+            seen.update(link_identity(i["url"]) for b in state["recent"] for i in b["leads"])
+            for lead in report["leads"]:
+                key = link_identity(lead["url"])
+                if not key or key in seen:
+                    continue
+                seen.add(key)
+                batch["leads"].append({k: v for k, v in lead.items() if k != "summary"})
+            batch.update(status="complete", source_status=report["source_status"],
+                         generated_at=report["generated_at"], total=report["total_leads"])
+        except (OSError, ValueError):
+            batch.update(status="unavailable", reason="Recent leads unavailable. Continue with approved sources.")
+        return version
 
     def collect(self, slug: str, version: int, state: Data) -> Data:
         for item in state["items"]:

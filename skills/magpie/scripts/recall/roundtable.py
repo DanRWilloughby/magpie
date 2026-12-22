@@ -10,7 +10,7 @@ from records import library
 from roundtable_store import PublicReaders, Sessions
 from roundtables import Roundtable
 
-INPUT = ("preview", "draft", "start", "approve", "brief")
+INPUT = ("preview", "draft", "start", "approve", "brief", "recent", "report")
 
 
 def main() -> None:

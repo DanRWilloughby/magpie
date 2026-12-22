@@ -30,6 +30,12 @@ Prefer the person's own work and credited interviews regardless of age. Show new
 
 Run `capture SLUG --version N` on request for pending items. The public article reader fetches a single HTTPS page. Use `reader` of `video` for a YouTube video. Disclose the canonical watch URL and its same-video English caption request on www.youtube.com. The capture engine runs offline on that caption track. No other video hosts, redirects or sign-in fallbacks. Always report gaps. Offer a saved transcript or another URL for blocked, redirected or unsupported sources. Use `show` to resume locally. An empty transcript or unverified lead never supports a claim.
 
+## Optional recent leads
+
+Only if the learner explicitly requests last30days, confirm one neutral public query. Run `recent SLUG --version N` with `{"query":"Kit workshop"}`. This requests Hacker News and GitHub with the separately installed engine on Python 3.12+, no inherited credentials and no cookies. For an explicitly chosen local agent export, use `report SLUG --version N` with `{"path":"/absolute/path/to/report.json"}`. Both save the lead list to the session. Never install, start or require a provider in ordinary research.
+
+Report each provider's status, how many fresh leads were returned and which sources qualified. If unavailable or empty, keep working with saved and approved sources. For a promising original, show the URL, get capture approval and use `approve` with `origin` of `recent` followed by `capture`. Another person's summary or a snippet cannot support a position. A recent search can leave the answer unchanged. Reopening never reruns it.
+
 ## Read before writing
 
 Read the actual raw file and surrounding turns for every point. Check the author channel or publisher credit. For interviews identify the speaker from labels or unambiguous turns. Attribute only what the passage directly supports. For an uncertain speaker, a third-party account, a stale source, or an irrelevant claim, give a gap. Preserve contradictory evidence and publication dates. Unknown dates stay null. Label automatic and unknown captions. Paraphrase unless checked against the original. Count syndicated material once.

@@ -14,6 +14,13 @@ class PublicReaders:
     def __init__(self, root: Path):
         self.root = root
 
+    def leads(self, action: str, value: str) -> Data:
+        if action == "report":
+            from recall import read_report
+            return read_report(Path(value), 8)
+        from live import discover
+        return discover(value, 8)
+
     def approved_url(self, reader: str, url: str) -> str:
         if reader == "video":
             from public_video import canonical_url
