@@ -143,6 +143,12 @@ pre {white-space:pre-wrap;word-break:break-word;font:13px/1.55 var(--mono);backg
 .spine .arrow {font:30px var(--serif);transition:transform .2s var(--ease)}
 .spine .tag {margin-top:10px}
 .spine h3 em {font-style:normal; text-decoration:underline; text-decoration-color:var(--orange); text-underline-offset:.08em}
+.roundtable .question {margin:10px 0 18px}
+.roundtable .quote {font-size:clamp(21px,1.85vw,30px)}
+.roundtable aside {min-width:0;overflow-wrap:anywhere}
+.roundtable .textlink {overflow-wrap:anywhere}
+.roundtable .flow>section+section {border-top:1px solid var(--rule);padding-top:25px;margin-top:30px}
+.roundtable .finding {border-left:3px solid var(--orange);padding-left:16px}
 dl {margin-top:16px;display:grid;gap:18px}
 dd {font-size:18px;margin-top:4px;white-space:pre-wrap}
 dt {color:var(--soft)}
@@ -199,10 +205,12 @@ footer button.text {font-size:14px}
   .spine:hover {background:#edeee7}
   .source:hover .book {transform:translateY(-4px) rotate(-1deg)}
 }
-@media(max-width:980px) {
+@media(max-width:1060px) {
  body {padding-inline:4vw}
  .mast {flex-wrap:wrap;gap:4px 20px;padding-top:14px}
  .mast nav {order:3;flex:1 1 100%;justify-content:space-between;max-width:550px;margin:0 auto 8px}
+}
+@media(max-width:980px) {
  .sources {grid-template-columns:repeat(2,minmax(0,1fr))}
  .lead,.split {gap:34px}
  .lead aside {padding:10px 8px 0}
@@ -247,8 +255,11 @@ footer button.text {font-size:14px}
  h1 {font-size:clamp(42px,10vw,61px)}
  footer {gap:10px}
 }
+@media(max-width:460px) {
+ .mast nav {display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+ nav a {justify-self:center}
+}
 @media(max-width:370px) {
- nav a {font-size:12.5px}
  .mast>button {padding:8px}
  .logo img {width:32px}
  .edition {font-size:9px}

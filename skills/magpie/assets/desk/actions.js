@@ -176,6 +176,7 @@ function askHelp() {
     <h3>Try it first</h3><p>Start with a question. Commit to an answer before reading the passage. Be honest about how much help you needed. Choose a different situation for next time.</p>
     <h3>Revisit it</h3><p>A miss or a hint brings the question back tomorrow. Independent answers on due dates move it out by 1, 3, 7, 14, 30 and then 60 days. Extra practice won’t move the due date forward.</p>
     <h3>Take it into a decision</h3><p>Record what you chose and how you’ll check the result. Come back to the goal to add what actually happened. A practice answer is always separate.</p>
+    <h3>Compare perspectives</h3><p>Give Magpie a question and a few names or links in conversation. Open ${link("roundtables","Roundtables")} here to read the saved brief and check the original passages.</p>
     <h3>Let it come to you</h3><p>Check-ins start off. When enabled, opening Today or visiting from your local agent can surface one question. You can reserve one dated question to take elsewhere.</p>
     ${link("checkins","Check-in settings","button")}</div>`);
 }

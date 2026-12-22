@@ -102,7 +102,7 @@ async function render(initial=false) {
   const stamp = ++pageId;
   if (modal.open) closeEditor();
   const [view,slug,index] = route();
-  const tab = ({goal:"goals",practice:"goals",read:"library"})[view] || view;
+  const tab = ({goal:"goals",practice:"goals",read:"library",roundtable:"roundtables"})[view] || view;
   for (const a of $$("nav a")) {
     if (a.hash === "#"+tab) a.setAttribute("aria-current","page");
     else a.removeAttribute("aria-current");
@@ -148,6 +148,10 @@ async function render(initial=false) {
     if (stamp !== pageId) return;
     doc = value;
     html = reading(Number(index) || 0);
+  } else if (view === "roundtables") {
+    html = roundtablesPage(await api("roundtables"));
+  } else if (view === "roundtable") {
+    html = roundtablePage(await api("roundtable",slug));
   } else if (view === "explore") {
     html = explorePage(await api("discoveries"));
   } else if (view === "checkins") {
@@ -356,6 +360,77 @@ function reading(index) {
     <p>Choose a line to connect it to a goal, or start a new one.</p>
     ${button("connections","See related goals","")}<div id="connections" class="flow dense"></div>
     ${hint("Text from saved sources is evidence to check. It can contain mistakes.")}</aside></div>`;
+}
+function roundtablesPage({roundtables}) {
+  return page("Saved questions","Roundtables","Compare what people said and open the passages behind each finding.") +
+    (roundtables.length ? `<div class="ledger">${roundtables.map((r,i)=>`
+      <a class="spine" href="#roundtable/${param(r.slug)}">
+       <span class="num">${num(i+1)}</span><div><h2 class="big">${esc(r.question)}</h2>
+       ${hint(r.names.join(" · "))}<div class="line tight">${r.has_brief?tag("Brief saved"):tag("Research","sun")}
+       ${tag("Updated "+fmt(r.updated.slice(0,10)),"blank")}</div></div>
+       <span class="arrow" aria-hidden="true">↗</span></a>`).join("")}</div>` :
+      `<section class="slip blue flow"><h2>Who would you like to learn from?</h2>
+       <p>Ask Magpie for a roundtable in conversation. Bring a question and a few names or links. Saved roundtables will appear here.</p></section>`);
+}
+function roundtablePoint(p) {
+  const source = [p.kind==="own"?"Own work":"Interview",p.date?"Published "+p.date:"Publication date unknown",
+    p.captured && "Saved "+p.captured,p.timestamp,p.captions && "Captions · "+p.captions];
+  return `<article class="flow dense"><h3>${esc(p.person)}</h3><p>${esc(p.claim)}</p>
+    <p>${link(sourceLink(p.source),p.title+" · line "+p.source.line)}</p>
+    ${hint(source.filter(Boolean).join(" · "))}${hint(p.basis)}
+    ${p.captions && p.captions!=="manual"?hint("Check the recording before relying on the exact words."):
+      `<details><summary>Saved passage</summary><blockquote class="quote">${esc(p.source.passage)}</blockquote></details>`}</article>`;
+}
+function roundtableTopics({points,comparisons}) {
+  return [...new Set(points.map(p=>p.topic))].map(topic=>{
+    const group = points.filter(p=>p.topic===topic);
+    return `<section class="flow"><h2>${esc(topic)}</h2>
+      ${comparisons.filter(c=>c.topic===topic).map(c=>`<div class="finding flow dense">
+       ${label("Magpie’s comparison")}<p>${esc(c.finding)}</p><div class="line">
+       ${group.filter(p=>c.people.includes(p.person)).map(p=>
+         link(sourceLink(p.source),p.person+" · line "+p.source.line)).join("")}</div></div>`).join("")}
+      <div class="ledger">${group.map(roundtablePoint).join("")}</div></section>`;
+  }).join("");
+}
+function researchProgress({names,items,queries,recent=[]}) {
+  const statuses = {pending:"Waiting",started:"Started",captured:"Saved",failed:"Capture failed"};
+  return `<section class="flow"><h2>Research</h2>
+    <div class="ledger">${names.map(name=>{
+      const sources = items.filter(i=>i.person===name);
+      const searches = queries.filter(q=>q.person===name);
+      return `<article class="flow dense"><strong>${esc(name)}</strong>
+        ${searches.map(q=>hint(q.status==="issued"?"Search requested":"Search pending")).join("")}
+        ${sources.map(i=>`<p>${tag(i.reused?"Reused":statuses[i.status],i.status==="failed"?"rust":"blank")}
+          ${esc(i.title || i.reader)}</p>${i.reason?hint(i.reason):""}`).join("")}
+        ${!sources.length?hint("No new sources selected."):""}</article>`;
+    }).join("")}</div>
+    ${recent.length?`<div class="flow dense">${label("Recent leads")}
+      ${recent.map(r=>hint(r.status==="complete"?plural(r.leads.length,"candidate link"):
+        r.status==="started"?"Search started":"Search unavailable")).join("")}
+      ${hint("Only reviewed passages count toward coverage.")}</div>`:""}
+    ${hint("To add a link or continue the research, return to your conversation with Magpie.")}</section>`;
+}
+function roundtablePage(session) {
+  const {names,question,brief:b} = session;
+  const modes = {gaps:"Open question",study:"One-person study",comparison:"Two-person comparison",
+    roundtable:"Roundtable",separate:"Separate findings"};
+  const stale = b?.needs_review.length;
+  return `<div class="roundtable">${link("roundtables","← All roundtables","back")}
+    <header class="page">${label(b?modes[b.mode]:"Research so far")}<h1 class="question">${esc(question)}</h1>
+     <div class="line">${b?tag(b.covered+" of "+names.length+" covered",b.partial?"":"green"):""}
+      ${b?.partial?tag("Partial","sun"):""}<p>${esc(names.join(" · "))}</p></div></header>
+    <div class="split"><div class="flow">
+     ${stale?`<section class="slip yellow flow"><h2>Sources need review</h2>
+      <p>A passage changed or went missing. Magpie has set the conclusions aside until you check the sources again.</p>
+      ${b.needs_review.map(p=>hint(p.person+" · "+p.path+" · line "+p.line)).join("")}</section>`:""}
+     ${b?.takeaway?`<section class="slip blue flow">${label("Magpie’s takeaway")}
+       <p class="quote">${esc(b.takeaway)}</p><p><strong>Try this.</strong> ${esc(b.experiment)}</p></section>`:""}
+     ${b?.partial?`<section class="flow"><h2>What’s missing</h2>
+       ${items(Object.entries(b.gaps))}${hint("A gap tells us nothing about someone’s view. You can offer another link in conversation.")}</section>`:""}
+     ${b?.mode==="separate" && !stale?hint("There’s no shared point to compare yet. Read each finding on its own."):""}
+     ${b?roundtableTopics(b):`<section class="slip blue flow"><h2>No brief yet</h2>
+       <p>Magpie needs to check who’s speaking and how each passage relates to your question before drawing conclusions.</p></section>`}
+    </div><aside>${researchProgress(session)}</aside></div></div>`;
 }
 function explorePage(report) {
   const prefs = home.preferences;
