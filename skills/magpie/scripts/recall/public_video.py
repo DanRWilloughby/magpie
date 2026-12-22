@@ -99,7 +99,10 @@ def capture(root: Path, url: str, slug: str) -> dict[str, Any]:
     _, html = get(url, types=("text/html",))
     details, tracks = _player(html, video)
     track_url, origin = _track(tracks, video)
-    _, vtt = get(track_url, types=("text/vtt", "text/plain", "application/octet-stream"))
+    try:
+        _, vtt = get(track_url, types=("text/vtt", "text/plain", "application/octet-stream"))
+    except ValueError as exc:
+        raise ValueError(f"{GAP} {exc}") from exc
     if not vtt.startswith("WEBVTT"):
         raise ValueError(GAP)
     title = details.get("title")
