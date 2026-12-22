@@ -136,6 +136,23 @@ class SourceInfo:
     has_subtitles: bool = False
     caption_url: str | None = None  # direct VTT URL from the probe (saves a yt-dlp launch)
     has_video: bool = True  # False → audio-only source: frames are skipped
+    caption_origin: str = "unknown"
+    caption_vtt: str | None = None  # already fetched by a scoped public reader
+
+
+def supplied_captions(url: str, data: object) -> SourceInfo:
+    """Offline input. Never accept a secondary URL or downloader options."""
+    if not isinstance(data, dict) or not data:
+        raise ValueError("Expected caption data.")
+    title, seconds = data.get("title"), data.get("duration")
+    vtt, origin = data.get("vtt"), data.get("origin")
+    if (not isinstance(title, str) or type(seconds) is not int or seconds < 0
+            or not isinstance(vtt, str) or not vtt.startswith("WEBVTT")
+            or origin not in ("manual", "automatic", "unknown")):
+        raise ValueError("Invalid caption data.")
+    return SourceInfo(title=sanitize_meta(title), duration_s=seconds, is_local=False,
+                      url=validate_remote_url(url), has_subtitles=True, caption_vtt=vtt,
+                      caption_origin=origin)
 
 
 def probe(source: str) -> SourceInfo:
@@ -199,6 +216,8 @@ def _probe_remote(url: str) -> SourceInfo:
         for i, c in enumerate(data.get("chapters") or [])
     ]
     subs = bool(data.get("subtitles")) or bool(data.get("automatic_captions"))
+    manual = pick_caption_track(data.get("subtitles") or {}, {})
+    selected = manual or pick_caption_track({}, data.get("automatic_captions") or {})
     # Audio-only detection: no format offers a video codec and the entry itself
     # has no dimensions (podcast feeds, SoundCloud, bare audio URLs).
     formats = data.get("formats") or []
@@ -214,8 +233,8 @@ def _probe_remote(url: str) -> SourceInfo:
         upload_date=upload,
         chapters=chapters,
         has_subtitles=subs,
-        caption_url=pick_caption_track(data.get("subtitles") or {},
-                                       data.get("automatic_captions") or {}),
+        caption_url=selected,
+        caption_origin="manual" if manual else "automatic" if selected else "unknown",
         has_video=has_video,
     )
 
