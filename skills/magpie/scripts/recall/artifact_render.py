@@ -92,7 +92,7 @@ def render(document: Data) -> str:
         comparisons = f"""<section id="comparisons">
               <h2>How the ideas connect</h2><div class="findings">{findings}</div></section>"""
     elif len(people) > 1:
-        comparisons = '<p class="separate">These sources address different points. Read each on its own.</p>'
+        comparisons = '<p class="separate">No comparison was included. Read each perspective on its own.</p>'
     sources = "".join(source(p, n, people.index(p["person"])) for n, p in enumerate(points, 1))
     links_note = " Linked originals open online." if any(p["url"] for p in points) else ""
     caution = " Check uncertain captions against the recording." if any(
@@ -108,7 +108,7 @@ style-src 'sha256-{policy_hash(css)}'; script-src 'sha256-{policy_hash(js)}'">
 <header><a href="#top" class="brand"><span aria-hidden="true">{mark}</span>Magpie</a>
 <span class="edition">{edition}</span>
 <nav aria-label="Brief"><a href="#voices">Perspectives</a><a href="#try">Experiment</a>
-<a href="#sources">Sources ({len(points)})</a><button id="print" type="button" hidden>{PRINT}Print</button></nav>
+<a href="#sources">Citations ({len(points)})</a><button id="print" type="button" hidden>{PRINT}Print</button></nav>
 </header>
 <main>
 <section class="cover"><div class="intro"><h1>{title}</h1>

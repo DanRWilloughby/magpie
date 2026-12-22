@@ -23,5 +23,11 @@ class Copies:
         return target
 
     def save(self, destination: Path, page: str) -> None:
-        with destination.open("xb") as stream:
-            stream.write(page.encode("utf-8"))
+        # Only clean up if this call actually created the file.
+        stream = destination.open("xb")
+        try:
+            with stream:
+                stream.write(page.encode("utf-8"))
+        except (OSError, UnicodeError):
+            destination.unlink(missing_ok=True)
+            raise

@@ -18,7 +18,7 @@ python3 scripts/recall/artifact.py preview SLUG --output /absolute/name.html [--
 
 - For the sample, replace `SLUG` with `--sample` and omit `--library`.
 - The original question is the default title. Use `--title` for the learner’s public wording.
-- Citations work within the file. Only add `--links` on explicit request for public HTTPS links. Check every included URL with the learner.
+- Citations work within the file. Only add `--links` on explicit request for public HTTPS links. The offline filter cannot tell whether a URL grants access to private material. Check every included URL with the learner.
 
 Show the exact `output` path and **every field** in `document` from the preview. Include coverage, any unknown dates, attributed points, comparisons, citations, takeaway and experiment. Keep the approval `token` local. Never attach raw excerpts, searches, source paths, private notes, missing names or gap reasons. The reviewed wording itself can still disclose private details.
 

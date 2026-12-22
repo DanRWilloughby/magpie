@@ -143,11 +143,25 @@ class ArtifactTests(LibraryCase):
         self.assertNotIn("<img src=x", page)
         self.assertIn(f'href="{url}"', page)
 
+    def test_failed_save_does_not_leave_a_broken_copy_or_replace_an_existing_one(self) -> None:
+        from artifact_store import Copies
+
+        store = Copies(self.root)
+        with self.assertRaises(UnicodeEncodeError):
+            store.save(self.file, "\ud800")
+        self.assertFalse(self.file.exists())
+        store.save(self.file, "original")
+        with self.assertRaises(FileExistsError):
+            store.save(self.file, "replacement")
+        self.assertEqual(self.file.read_text(), "original")
+
     def test_unsafe_links_omitted_even_when_requested(self) -> None:
         from artifact_service import public_link
         for url in ("https://127.0.0.1/x", "https://8.8.8.8/", "https://[::1]/",
                     "https://127.1/", "https://localhost/", "https://staff.internal/a",
                     "https://example.org/token/private", "https://example.org/a?token=private",
+                    "https://www.dropbox.com/s/abcdefghijklmno/report.pdf",
+                    "https://example.org/share/00000000-0000-0000-0000-000000000000",
                     "https://example.org/#private", "https://user@example.org/a",
                     "https://example.org\\@localhost/", "http://example.org/", "file:///tmp/x",
                     "javascript:alert(1)", "https://example.org/watch?v=abcdefghijk"):

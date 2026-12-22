@@ -43,8 +43,9 @@ def public_link(url: str | None) -> str | None:
             return url
         return None
     if (not re.fullmatch(r"[/a-zA-Z0-9._~-]*", parts.path)
-            or re.search(r"/(?:\.{1,2}|token|auth|session|signature|access_token)(?:/|$)", parts.path,
-                         re.IGNORECASE)
+            or re.search(r"/(?:\.{1,2}|token|auth|session|signature|access_token|share|shared)(?:/|$)",
+                         parts.path, re.IGNORECASE)
+            or (host in ("www.dropbox.com", "dropbox.com") and parts.path.startswith(("/s/", "/sh/", "/scl/")))
             or re.search(r"[a-zA-Z0-9_]{32,}", parts.path)):
         return None
     return url

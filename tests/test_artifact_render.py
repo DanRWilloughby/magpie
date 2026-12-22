@@ -53,6 +53,15 @@ class ArtifactRenderTests(unittest.TestCase):
         self.assertEqual(links.count("#source-1"), 2)
         self.assertEqual(links.count("#source-2"), 2)
 
+    def test_two_passages_can_support_the_same_topic_without_a_comparison(self) -> None:
+        doc = example()
+        doc.update(comparisons=[], mode="separate")
+        doc["points"][1].update(title="Early memo", line=19, url=None)
+        page = render(doc)
+        self.assertIn("Citations (2)", page)
+        self.assertNotIn("different points", page)
+        self.assertIn("No comparison", page)
+
     def test_untrusted_strings_never_become_markup_or_instructions(self) -> None:
         hostile = '</script><img src="https://attacker.invalid" onerror="boom()">'
         doc = example()
