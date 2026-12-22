@@ -85,9 +85,9 @@ class PublicVideoTests(LibraryCase):
 
     def test_unreadable_caption_response_offers_a_saved_transcript(self) -> None:
         error = ValueError("Unsupported content type for this reader.")
-        with patch("public_video.get", side_effect=[page(MANUAL), error]) as get:
-            with self.assertRaisesRegex(ValueError, "saved transcript"):
-                public_video.capture(self.root, WATCH, "video")
+        with patch("public_video.get", side_effect=[page(MANUAL), error]) as get, \
+                self.assertRaisesRegex(ValueError, "saved transcript"):
+            public_video.capture(self.root, WATCH, "video")
         self.assertEqual(get.call_count, 2)
         self.assertFalse((self.root / "raw/video").exists())
 
