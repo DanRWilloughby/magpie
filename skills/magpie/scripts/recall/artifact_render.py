@@ -6,6 +6,7 @@ import hashlib
 from html import escape
 from pathlib import Path
 
+from guide_render import practice
 from records import Data
 
 ASSETS = Path(__file__).resolve().parents[2] / "assets"
@@ -65,11 +66,32 @@ def source(point: Data, number: int, index: int) -> str:
         <a class="back" href="#voice-{index}" aria-label="Back to {escape(point["person"])}">{ARROW}</a></li>"""
 
 
+def roundtable(document: Data, people: list[str], coverage: str, bird: str) -> str:
+    filters = ""
+    if len(people) > 1:
+        choices = "".join(f'<button type="button" aria-pressed="false" data-pick="{i}">{escape(name)}</button>'
+                          for i, name in enumerate(people))
+        filters = f"""<div id="controls" role="group" aria-label="Focus on a person" hidden>
+            <button type="button" aria-pressed="true" data-pick="all">Everyone</button>{choices}</div>"""
+    voices = "".join(perspective(name, i, document["points"]) for i, name in enumerate(people))
+    return f"""<section class="cover"><div class="intro"><h1>{escape(document["title"])}</h1>
+<p>{escape(document["takeaway"])}</p></div>
+<div class="plate" aria-hidden="true">{bird}</div></section>
+<section id="voices"><div class="line"><h2>At the table</h2>
+<span class="coverage">{coverage}</span>{filters}</div>
+<div class="voices">{voices}</div>
+<p id="status" class="sr" role="status"></p></section>"""
+
+
 def render(document: Data) -> str:
     """Keep every finding in semantic markup for offline, script-free and printed reading."""
-    css = (ASSETS / "artifact/brief.css").read_text(encoding="utf-8")
-    js = (ASSETS / "artifact/brief.js").read_text(encoding="utf-8")
-    bird = (ASSETS / "artifact/flight.svg").read_text(encoding="utf-8")
+    guide = "questions" in document
+    assets = ASSETS / "artifact"
+    css = (assets / "brief.css").read_text(encoding="utf-8")
+    if guide:
+        css += (assets / "guide.css").read_text(encoding="utf-8")
+    js = (assets / ("guide.js" if guide else "brief.js")).read_text(encoding="utf-8")
+    bird = (assets / "flight.svg").read_text(encoding="utf-8")
     mark = (ASSETS / "desk/mark.svg").read_text(encoding="utf-8")
     title = escape(document["title"])
     points: list[Data] = document["points"]
@@ -78,14 +100,13 @@ def render(document: Data) -> str:
     coverage = f"{count} of {total} perspectives" if total > 1 else "One perspective"
     if count < total:
         coverage = f"Partial · {coverage} supported"
-    edition = "Fictional practice" if document["sample"] else "Roundtable"
-    filters = ""
-    if len(people) > 1:
-        choices = "".join(f'<button type="button" aria-pressed="false" data-pick="{i}">{escape(name)}</button>'
-                          for i, name in enumerate(people))
-        filters = f"""<div id="controls" role="group" aria-label="Focus on a person" hidden>
-            <button type="button" aria-pressed="true" data-pick="all">Everyone</button>{choices}</div>"""
-    voices = "".join(perspective(name, i, points) for i, name in enumerate(people))
+    edition = "Guide" if guide else "Roundtable"
+    if document["sample"]:
+        edition = "Fictional practice"
+    first = "Practice" if guide else "Perspectives"
+    opening = practice(document, coverage, bird) if guide else roundtable(document, people, coverage, bird)
+    takeaway = (f'<section class="takeaway"><h2 tabindex="-1">Magpie’s takeaway</h2>'
+                f'<p>{escape(document["takeaway"])}</p></section>') if guide else ""
     comparisons = ""
     if document["comparisons"]:
         findings = "".join(compare(row, points, people) for row in document["comparisons"])
@@ -93,7 +114,8 @@ def render(document: Data) -> str:
               <h2>How the ideas connect</h2><div class="findings">{findings}</div></section>"""
     elif len(people) > 1:
         comparisons = '<p class="separate">No comparison was included. Read each perspective on its own.</p>'
-    sources = "".join(source(p, n, people.index(p["person"])) for n, p in enumerate(points, 1))
+    sources = "".join(source(p, n, n - 1 if guide else people.index(p["person"]))
+                      for n, p in enumerate(points, 1))
     links_note = " Linked originals open online." if any(p["url"] for p in points) else ""
     caution = " Check uncertain captions against the recording." if any(
         p["captions"] in ("automatic", "unknown") for p in points) else ""
@@ -104,22 +126,18 @@ style-src 'sha256-{policy_hash(css)}'; script-src 'sha256-{policy_hash(js)}'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · Magpie</title><style>{css}</style></head>
-<body id="top"><a class="skip" href="#voices">Skip to perspectives</a>
+<body id="top"><a class="skip" href="#voices">Skip to {first.lower()}</a>
 <header><a href="#top" class="brand"><span aria-hidden="true">{mark}</span>Magpie</a>
 <span class="edition">{edition}</span>
-<nav aria-label="Brief"><a href="#voices">Perspectives</a><a href="#try">Experiment</a>
+<nav aria-label="Brief"><a href="#voices">{first}</a><a href="#try">Experiment</a>
 <a href="#sources">Citations ({len(points)})</a><button id="print" type="button" hidden>{PRINT}Print</button></nav>
 </header>
 <main>
-<section class="cover"><div class="intro"><h1>{title}</h1>
-<p>{escape(document["takeaway"])}</p></div>
-<div class="plate" aria-hidden="true">{bird}</div></section>
-<section id="voices"><div class="line"><h2>At the table</h2>
-<span class="coverage">{coverage}</span>{filters}</div>
-<div class="voices">{voices}</div>
-<p id="status" class="sr" role="status"></p></section>
+{opening}
+<div id="synthesis">{takeaway}
 {comparisons}
 <section id="try"><h2>One thing to try</h2><p>{escape(document["experiment"])}</p></section>
+</div>
 <section id="sources"><h2>Sources</h2>
 <p>Line numbers refer to saved copies.{links_note}{caution}</p>
 <ol>{sources}</ol></section></main>
