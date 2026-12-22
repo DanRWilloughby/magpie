@@ -45,6 +45,16 @@ Try **boardroom sample** to see three fictional perspectives on one decision. Tr
 
 For a browser-only exercise, download and open the [offline lesson](skills/magpie/assets/lesson.html). Predict what happens when two recordings share a destination, then check your answer. No assistant or account needed.
 
+## Bring back a passage while you work
+
+In a private Claude Code or Codex chat, tell Magpie **“Bring back useful things I saved as we work.”** The decision companion starts off. Magpie suggests a few situations from your saved sources, including when to stay quiet. Review the exact quotes, questions and citations before turning it on. You can start with one capture or a previous learning guide. No course or practice check-in is required.
+
+Suppose you say, “The receipt never arrived, so I’ll place the order again.” Magpie might ask, “Want a saved passage before you try that order again?” Say yes for the source, a reason to question it and one thing to try. Or pass and keep working. Reloading the order history should get no interruption. You can also ask for a [Roundtable](#run-a-roundtable).
+
+Say **“Record that it changed my plan”** if it did. After a week, a similar choice can prompt a question about what you actually did. **“Mark that irrelevant”** mutes the suggestion. **“Pause the decision companion”** stops future offers. You can invite it into a new conversation with the same opening request.
+
+The [companion](skills/magpie/assets/decision.md) shares one daily offer with learning check-ins across both clients. It works in the active conversation only. Your assistant sees the selected material. Magpie stores the approved selection, offers and any feedback you choose to record locally. To take one passage to Duet, Grok Bot, OpenAI dots, Meta Muse or another private chat, [review and copy a dated message](agents/decision-companion/README.md) yourself.
+
 ## Revisit something you learned
 
 Try `/magpie review sample` or `$magpie review sample`. The fictional example asks you to apply a retry rule to a booking.

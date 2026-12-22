@@ -19,6 +19,8 @@ for file in SKILL.md assets/cheat-sheet.html assets/cheat-sheet.pdf \
   scripts/recall/artifact_render.py scripts/recall/guide_render.py \
   assets/guide.md assets/artifact/guide.css assets/artifact/guide.js \
   scripts/recall/public_article.py scripts/recall/public_video.py scripts/capture/media.py \
+  assets/decision.md scripts/recall/decision.py scripts/recall/decision_service.py \
+  scripts/recall/decision_message.py \
   assets/learning.md assets/desk/desk.html assets/desk/desk.css assets/desk/art.js \
   assets/desk/desk.js assets/desk/actions.js assets/desk/mark.svg assets/sample/raw/lecture/transcript.md \
   scripts/recall/learn.py scripts/recall/progress.py scripts/recall/shelf.py scripts/recall/learning.py \

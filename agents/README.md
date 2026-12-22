@@ -1,4 +1,12 @@
-# Taking one question with you
+# Taking a passage or question with you
+
+## For a decision
+
+Ask local Magpie **“Prepare one passage for a decision I might make today in Duet.”** Choose Duet, Grok Bot, OpenAI dots, Meta Muse or another private assistant. The [decision companion](decision-companion/README.md) has its own opt-in. Review and approve the exact dated message separately. It includes the quote, so the other assistant sees it as soon as you paste it. Tell Magpie locally what changed in your own words.
+
+A decision offer and a practice question share one daily slot. Reserving either uses the slot even if you never copy the message. Pause each feature separately. Neither can recall a copied message.
+
+## For a practice question
 
 Keep the full Magpie library on your own computer. The local skill can make a suggestion during a visit after you turn check-ins on. You can also choose one question for a private assistant conversation. This is a manual transfer. No background service, automatic sync or app account is needed.
 

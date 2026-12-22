@@ -9,6 +9,10 @@ from html import unescape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+DECISION_FILES = (
+    "assets/decision.md", "scripts/recall/decision.py", "scripts/recall/decision_service.py",
+    "scripts/recall/decision_message.py",
+)
 ARTIFACT_FILES = (
     "assets/artifact.md", "assets/artifact/brief.css", "assets/artifact/brief.js",
     "assets/artifact/flight.svg", "scripts/recall/artifact.py", "scripts/recall/artifact_service.py",
@@ -141,11 +145,26 @@ class SetupTests(unittest.TestCase):
             self.assertTrue((self.library / name).is_file())
         self.assertFalse(self.claude.exists())
 
-    def test_missing_guide_or_brief_file_leaves_the_existing_installation_in_place(self) -> None:
+    def test_decision_companion_starts_off_in_both_installed_clients(self) -> None:
+        self.install("--client", "both")
+        before = set(self.library.rglob("*"))
+        for client in (self.claude, self.codex):
+            with self.subTest(client=client):
+                for name in DECISION_FILES:
+                    self.assertTrue((client / name).is_file(), name)
+                status = subprocess.run(
+                    ["python3", str(client / "scripts/recall/decision.py"), "status"],
+                    cwd=self.home, env=self.env, text=True, capture_output=True, check=False,
+                )
+                self.assertEqual(status.returncode, 0, status.stderr)
+                self.assertIs(json.loads(status.stdout)["enabled"], False)
+                self.assertEqual(set(self.library.rglob("*")), before)
+
+    def test_missing_package_file_leaves_the_existing_installation_in_place(self) -> None:
         self.install()
         marker = self.claude / "SKILL.md"
         marker.write_text("Previous installation")
-        for name in ("assets/cheat-sheet.html", "assets/cheat-sheet.pdf", *ARTIFACT_FILES):
+        for name in ("assets/cheat-sheet.html", "assets/cheat-sheet.pdf", *ARTIFACT_FILES, *DECISION_FILES):
             with self.subTest(name=name):
                 package = self.home / Path(name).name
                 shutil.copytree(ROOT / "skills", package / "skills")
