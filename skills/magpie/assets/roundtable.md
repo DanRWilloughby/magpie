@@ -1,5 +1,7 @@
 # Roundtable
 
+To make a saved Roundtable into a file someone can read or print, use [Shareable brief](artifact.md). Skip the research steps below.
+
 When someone asks for a roundtable, ask only for the missing pieces.
 
 > Who do you want involved? Names, links and people you've saved all work. What are you trying to learn or decide? I'll compare what they actually said or wrote.

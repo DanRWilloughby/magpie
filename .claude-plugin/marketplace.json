@@ -9,7 +9,7 @@
     {
       "name": "magpie",
       "source": "./",
-      "description": "Keep a local Markdown library. Use saved passages to practice a new question, make a decision and check the result. Run a roundtable from names and links, revisit cited passages in Desk or choose one question for an assistant.",
+      "description": "Learn from a local Markdown library. Run a roundtable from names and links, then preview a shareable offline brief. Practice in Desk, check a decision or choose one question for an assistant.",
       "version": "1.0.0",
       "author": { "name": "Daniel Willoughby" },
       "license": "MIT",

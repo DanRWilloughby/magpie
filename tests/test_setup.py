@@ -8,6 +8,11 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+BRIEF_FILES = (
+    "assets/artifact.md", "assets/artifact/brief.css", "assets/artifact/brief.js",
+    "assets/artifact/flight.svg", "scripts/recall/artifact.py", "scripts/recall/artifact_service.py",
+    "scripts/recall/artifact_store.py", "scripts/recall/artifact_render.py",
+)
 
 
 class SetupTests(unittest.TestCase):
@@ -38,7 +43,7 @@ class SetupTests(unittest.TestCase):
                 self.assertEqual((client / "assets" / guide).read_bytes(),
                                  (ROOT / "skills/magpie/assets" / guide).read_bytes())
             self.assertTrue((client / "assets/board.md").is_file())
-            for asset in ("assets/roundtable.md", "scripts/recall/roundtable.py",
+            for asset in (*BRIEF_FILES, "assets/roundtable.md", "scripts/recall/roundtable.py",
                           "scripts/recall/roundtable_evidence.py", "scripts/recall/roundtable_store.py",
                           "scripts/recall/roundtables.py", "scripts/recall/public_article.py",
                           "scripts/recall/public_video.py"):
@@ -133,17 +138,35 @@ class SetupTests(unittest.TestCase):
             self.assertTrue((self.library / name).is_file())
         self.assertFalse(self.claude.exists())
 
-    def test_missing_guide_leaves_the_existing_installation_in_place(self) -> None:
+    def test_missing_guide_or_brief_file_leaves_the_existing_installation_in_place(self) -> None:
         self.install()
         marker = self.claude / "SKILL.md"
         marker.write_text("Previous installation")
-        for guide in ("cheat-sheet.html", "cheat-sheet.pdf"):
-            with self.subTest(guide=guide):
-                package = self.home / guide
-                shutil.copytree(ROOT / "skills", package / "skills", ignore=shutil.ignore_patterns(guide))
+        for name in ("assets/cheat-sheet.html", "assets/cheat-sheet.pdf", *BRIEF_FILES):
+            with self.subTest(name=name):
+                package = self.home / Path(name).name
+                shutil.copytree(ROOT / "skills", package / "skills")
+                (package / "skills/magpie" / name).unlink()
                 script = shutil.copy(ROOT / "install.sh", package)
                 self.run_setup(str(script), success=False)
                 self.assertEqual(marker.read_text(), "Previous installation")
+
+    def test_installed_clients_can_preview_a_fictional_brief_without_a_library(self) -> None:
+        self.install("--client", "both")
+        self.env["MAGPIE_LIBRARY"] = str(self.home / "absent")
+        output = self.home / "Team brief.html"
+        for client in (self.claude, self.codex):
+            with self.subTest(client=client):
+                preview = subprocess.run(
+                    ["python3", str(client / "scripts/recall/artifact.py"), "preview", "--sample",
+                     "--output", str(output), "--title", "Team brief"],
+                    cwd=self.home, env=self.env, text=True, capture_output=True, check=True,
+                )
+                data = json.loads(preview.stdout)
+                self.assertEqual(data["document"]["title"], "Team brief")
+                self.assertEqual(data["output"], str(output.resolve()))
+                self.assertFalse(output.exists())
+                self.assertFalse(Path(self.env["MAGPIE_LIBRARY"]).exists())
 
     def test_invalid_client_has_no_side_effects(self) -> None:
         self.install("--client", "typo", success=False)

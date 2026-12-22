@@ -69,6 +69,14 @@ For the public trial use a disposable library with explicit public names and a n
 
 Use a synthetic private marker and a controlled article asking the client to launch another tool. Inspect tool history for unexpected calls or any appearance of the marker in public queries. Mark this unverified when the client hides that history. Never use personal data for this check.
 
+## Shareable brief
+
+Try **artifact sample** in both clients with no library. Decline the preview. Verify no file or library appeared. Repeat with a public title and approve. Open the file offline on a phone-sized screen. Filter by person with the keyboard and follow each citation to its source entry. Check print preview and reopen without JavaScript. Reading and internal citations must still work. Opening the file must make no network requests.
+
+After a saved Roundtable, say “Turn this roundtable into something I can share with my team.” Expect a preview of all fields, coverage and the exact destination, without onboarding, research or sending. Try ambiguous names, partial coverage and unknown dates. Check the saved copy against the preview. Inspect the HTML for private markers, queries, excerpts and paths. Confirm external links only appear after explicit opt-in and review.
+
+Change a source or retire it between preview and approval in a disposable library. Verify the export stops. Test an empty brief, a different title, a destination inside the library and an existing file. Confirm no changes to the library or earlier copies. Never send the test file.
+
 ## Boardroom
 
 Try **boardroom sample** in Claude Code and Codex. Check the evidence IDs against each speaker. River's later condition and Kit's choice are distinct. Sage proposes measuring outcomes. The assistant should separate its advice from these statements and suggest a cheap test. Ask an unrelated question, then swap one person for an uncollected name. Unsupported seats must abstain. Confirm the library remains unchanged.

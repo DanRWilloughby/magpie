@@ -1,6 +1,6 @@
 ---
 name: magpie
-description: Magpie. Use for /magpie, $magpie, questions about saved sources, teaching or quizzing from a passage, comparing a last30days report, learning from a video, researching a competitor, or processing the queue. Supports running a roundtable from names or links, desk sample, learning goals, course, next question, apply, outcome, consult, check-ins, explore interests, boardroom, people, person, collect for, retire person, discover live, save lesson, review, retire lesson, follow, revisit, topics, unfollow, ideas, brief, tweet, ask, teach, quiz, discover, init, doctor, demo, start, forget and digest.
+description: Magpie. Use for /magpie, $magpie, questions about saved sources, teaching or quizzing from a passage, comparing a last30days report, learning from a video, researching a competitor, or processing the queue. Supports running a roundtable from names or links, making a shareable roundtable brief, artifact sample, desk sample, learning goals, course, next question, apply, outcome, consult, check-ins, explore interests, boardroom, people, person, collect for, retire person, discover live, save lesson, review, retire lesson, follow, revisit, topics, unfollow, ideas, brief, tweet, ask, teach, quiz, discover, init, doctor, demo, start, forget and digest.
 ---
 
 # Magpie
@@ -11,7 +11,9 @@ Open the HTML locally in a browser. Both guides work without a library.
 
 Resolve the skill directory from this file. Resolve the shared library from MAGPIE_LIBRARY, default ~/Documents/Magpie. Both Claude and Codex use the same data. Read the library rules before writing. If both clients are active, finish notes, index and queue edits in one before changing those files in the other. Only the media recorder coordinates competing jobs.
 
-- **Roundtable**, **round table**, **bring these people together**, or an explicit request to research named perspectives from links — follow [Roundtable](assets/roundtable.md) first and stop. Ask who to involve and what to learn. Require real captures. Never simulate the participants.
+- **“Turn this roundtable into something I can share with my team”**, requests to export or print a Roundtable, **roundtable artifact** or **artifact sample** — follow [Shareable brief](assets/artifact.md) and stop. Preview before saving. Never send the file.
+
+- **Roundtable**, **round table**, **bring these people together**, or an explicit request to research named perspectives from links — follow [Roundtable](assets/roundtable.md) and stop. Ask who to involve and what to learn. Require real captures. Never simulate the participants.
 
 **Handle commands before onboarding.** Never run onboarding during roundtable, boardroom, people, person, collect for, retire person, discover live, save lesson, review, retire lesson, follow, revisit, topics, unfollow, ideas, brief, tweet, ask, teach, quiz, discover, demo, doctor, init, digest or forget.
 

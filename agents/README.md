@@ -2,6 +2,8 @@
 
 Keep the full Magpie library on your own computer. The local skill can make a suggestion during a visit after you turn check-ins on. You can also choose one question for a private assistant conversation. This is a manual transfer. No background service, automatic sync or app account is needed.
 
+If you ask an assistant how to share a Roundtable, it can suggest saying **“Turn this roundtable into something I can share with my team”** in your local Magpie plugin. You review and approve the [offline brief](../skills/magpie/assets/artifact.md) there and decide who receives it. A one-question check-in gives the assistant no permission to access a session, export a brief or send a file.
+
 1. In the desk choose **Check-ins**, turn them on, choose a recipient and date and preview the exact text. Check the question itself for names, sensitive details and hints. A title, source or past answer is never attached automatically. Personal wording inside a question is still personal.
 2. If you want this question to leave your device, reserve it. Copy just the approved message to the private conversation you chose. A reservation counts against that date even if you decide to keep the message private.
 3. If the assistant is active on that day, it can bring up the question during a relevant conversation. The date is advisory on another device. Nothing here makes a cloud assistant wake up or guarantees delivery.

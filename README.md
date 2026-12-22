@@ -67,6 +67,14 @@ Every attributed point has a saved passage. The brief separates the evidence fro
 
 [last30days](https://github.com/mvanhorn/last30days-skill) is optional. Ask for recent leads to add Hacker News and GitHub results. Each candidate still needs an approved capture and a speaker check. Read the [Roundtable guide](skills/magpie/assets/roundtable.md) for scope, retries and removal.
 
+### Make a brief for your team
+
+After a saved Roundtable, say **“Turn this roundtable into something I can share with my team.”** To try it with a fictional checkout decision, use `/magpie:magpie artifact sample` in the Claude plugin or `$magpie artifact sample` in Codex.
+
+Magpie shows you the destination and everything your team would see. Your question becomes the title unless you give it a public one. Check the wording for private details. Public HTTPS links are optional. Raw passages and search queries stay out of the file.
+
+Approve the preview to save one HTML file. Open it offline, filter by person, follow the numbered citations or print it. Your colleagues need only a browser. You decide who gets a copy. Forgetting a source later cannot recall that copy. [How the preview and export work](skills/magpie/assets/artifact.md)
+
 ## Bring three perspectives to one decision
 
 Try `/magpie boardroom sample` or `$magpie boardroom sample`. Three fictional sources disagree about what checkout should do after an order times out. See what each actually said, where it applies and what to test first.
