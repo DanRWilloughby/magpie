@@ -1,4 +1,4 @@
-# Magpie 1.0 · Private release candidate
+# Magpie 1.0
 
 You read how to freeze a bird in flight. A week later a train goes by. You want the number on the engine sharp and the trees behind it streaked. What would you do with the camera?
 
@@ -157,7 +157,7 @@ For a local checkout, choose one install command on macOS or Linux with Bash and
 
 Both cheat sheets come with the skill in its `assets/` folder. Restart the client. Try `/magpie demo` in Claude Code or `$magpie demo` in Codex. Ask Magpie to run doctor, then start. Local skills go under `~/.claude/skills/magpie` and `~/.agents/skills/magpie` respectively. The installer leaves a previous skill copy outside the skills folder and prints its location. It refuses linked installations.
 
-The following channels install the public version. This 1.0 candidate is available from the local checkout only. A client that copies only the skill folder can set up its own library by running Magpie's `init` command.
+To install from GitHub, choose one of the options below. A client that copies only the skill folder can set up its own library by running Magpie's `init` command.
 
 ```bash
 # Claude Code plugin marketplace
@@ -165,7 +165,7 @@ The following channels install the public version. This 1.0 candidate is availab
 /plugin install magpie@magpie
 
 # skills.sh
-npx skills add DanRWilloughby/magpie
+npx skills add DanRWilloughby/magpie --skill magpie
 
 # or clone it
 git clone https://github.com/DanRWilloughby/magpie && cd magpie && ./install.sh
@@ -219,10 +219,11 @@ Magpie keeps captures, notes, competitor snapshots, followed questions, lessons 
 
 ## What's new in Magpie
 
-**1.0 candidate** brings goals, interests, spaced practice, a visual desk, selected perspectives, real decisions and optional check-ins together. This is a local build. Neither a public release nor a hosted assistant connection has been verified.
+**1.0** lets you practice a lesson, bring sources to a roundtable, save a decision and come back to see what happened. An optional companion can suggest one check-in. You choose what to share and when. A hosted assistant still needs a separate connection.
 
 | Version | Changes on main |
 | --- | --- |
+| [1.0](https://github.com/DanRWilloughby/magpie/pull/10) | Set goals, practice on the Desk, check a roundtable against the original passages and follow up on a decision. |
 | [0.8](https://github.com/DanRWilloughby/magpie/pull/8) | Compare, debate or get advice on one decision using three or more saved perspectives. |
 | [0.7](https://github.com/DanRWilloughby/magpie/pull/7) | Build dated profiles and optionally discover new public sources through last30days. |
 | [0.6](https://github.com/DanRWilloughby/magpie/pull/6) | Save a learning attempt and apply the lesson in a new scenario. |
