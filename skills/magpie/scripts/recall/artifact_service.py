@@ -4,12 +4,15 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 from urllib.parse import urlsplit
 
 from connections import digest
 from public_article import validate_url
 from records import Data, required
+
+if TYPE_CHECKING:
+    from learning import Learning
 
 
 class BriefReader(Protocol):
@@ -51,7 +54,8 @@ def public_link(url: str | None) -> str | None:
     return url
 
 
-def project(view: Data, title: str | None, links: bool, sample: bool) -> Data:
+def project(view: Data, title: str | None, links: bool, sample: bool,
+            questions: list[str] | None = None) -> Data:
     brief = view.get("brief")
     if not brief:
         raise ValueError("Choose a Roundtable with a reviewed brief.")
@@ -66,7 +70,7 @@ def project(view: Data, title: str | None, links: bool, sample: bool) -> Data:
                                              "captured", "timestamp", "captions")}
         points.append({**point, "line": item["source"]["line"],
                        "url": public_link(item["url"]) if links else None})
-    return {
+    document: Data = {
         "title": required(view, "question") if title is None else required({"title": title}, "title"),
         "takeaway": brief["takeaway"], "experiment": brief["experiment"],
         "covered": brief["covered"], "total": len(view["names"]),
@@ -74,6 +78,11 @@ def project(view: Data, title: str | None, links: bool, sample: bool) -> Data:
         "comparisons": [{key: row[key] for key in ("topic", "people", "finding")}
                         for row in brief["comparisons"]],
     }
+    if questions is not None:
+        if len(questions) != len(points):
+            raise ValueError("Supply one question per reviewed point in order.")
+        document["questions"] = questions
+    return document
 
 
 class Artifacts:
@@ -82,10 +91,10 @@ class Artifacts:
         self.copies = copies
 
     def run(self, slug: str, output: Path, *, title: str | None, links: bool,
-            sample: bool, approval: str | None) -> Data:
+            sample: bool, approval: str | None, questions: list[str] | None = None) -> Data:
         destination = self.copies.destination(output)
         view = self.reader.show(slug)
-        document = project(view, title, links, sample)
+        document = project(view, title, links, sample, questions)
         from artifact_render import render
 
         page = render(document)
@@ -100,3 +109,21 @@ class Artifacts:
             raise ValueError("Please preview again and approve this exact copy.")
         self.copies.save(destination, page)
         return {"saved": str(destination)}
+
+    def keep(self, slug: str, name: str, learning: Learning, *, title: str | None,
+             approval: str | None, questions: list[str]) -> Data:
+        if learning.shelf.history("learning", name):
+            raise ValueError("That goal already exists. Choose a new name.")
+        view = self.reader.show(slug)
+        document = project(view, title, False, False, questions)
+        steps = [{"title": f"{point['person']} · {point['topic']}", "question": question,
+                  "source": point["source"]} for point, question in zip(view["brief"]["points"], questions)]
+        # Validate each reviewed fingerprint and strip the original passage, just as on save.
+        goal = learning.plan({"title": document["title"], "purpose": document["experiment"], "steps": steps})
+        preview = {"library": str(self.copies.root), "name": name, "goal": goal}
+        token = digest(json.dumps(["keep", slug, view, preview], sort_keys=True))
+        if approval is None:
+            return {**preview, "token": token}
+        if approval != token:
+            raise ValueError("Please preview again and approve this exact goal.")
+        return learning.run("goal", name, 0, goal)
