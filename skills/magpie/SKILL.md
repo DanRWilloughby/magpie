@@ -1,6 +1,6 @@
 ---
 name: magpie
-description: Magpie. Use for /magpie, $magpie, questions about saved sources, teaching or quizzing from a passage, comparing a last30days report, learning from a video, researching a competitor, or processing the queue. Supports running a roundtable from names or links, making a shareable roundtable brief, artifact sample, desk sample, learning goals, course, next question, apply, outcome, consult, check-ins, explore interests, boardroom, people, person, collect for, retire person, discover live, save lesson, review, retire lesson, follow, revisit, topics, unfollow, ideas, brief, tweet, ask, teach, quiz, discover, init, doctor, demo, start, forget and digest.
+description: Magpie. Use for /magpie, $magpie, questions about saved sources, teaching or quizzing from a passage, comparing a last30days report, learning from a video, researching a competitor, or processing the queue. Supports running a roundtable from names or links, making a shareable roundtable brief or learning guide, guide sample, artifact sample, desk sample, learning goals, course, next question, apply, outcome, consult, check-ins with Duet or Grok Bot, explore interests, boardroom, people, person, collect for, retire person, discover live, save lesson, review, retire lesson, follow, revisit, topics, unfollow, ideas, brief, tweet, ask, teach, quiz, discover, init, doctor, demo, start, forget and digest.
 ---
 
 # Magpie
@@ -10,6 +10,8 @@ description: Magpie. Use for /magpie, $magpie, questions about saved sources, te
 Open the HTML locally in a browser. Both guides work without a library.
 
 Resolve the skill directory from this file. Resolve the shared library from MAGPIE_LIBRARY, default ~/Documents/Magpie. Both Claude and Codex use the same data. Read the library rules before writing. If both clients are active, finish notes, index and queue edits in one before changing those files in the other. Only the media recorder coordinates competing jobs.
+
+- **“Teach me this roundtable”**, **“Turn this roundtable into a learning guide”**, **guide sample**, **“Keep this guide for practice”** or **“Have Duet or Grok Bot quiz me on this guide”** — follow [Learning guide](assets/guide.md) and stop. Handle these before sharing, research or generic quizzes. Each save and check-in needs its own approval.
 
 - **“Turn this roundtable into something I can share with my team”**, requests to export or print a Roundtable, **roundtable artifact** or **artifact sample** — follow [Shareable brief](assets/artifact.md) and stop. Preview before saving. Never send the file.
 

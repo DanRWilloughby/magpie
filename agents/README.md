@@ -4,7 +4,9 @@ Keep the full Magpie library on your own computer. The local skill can make a su
 
 If you ask an assistant how to share a Roundtable, it can suggest saying **“Turn this roundtable into something I can share with my team”** in your local Magpie plugin. You review and approve the [offline brief](../skills/magpie/assets/artifact.md) there and decide who receives it. A one-question check-in gives the assistant no permission to access a session, export a brief or send a file.
 
-1. In the desk choose **Check-ins**, turn them on, choose a recipient and date and preview the exact text. Check the question itself for names, sensitive details and hints. A title, source or past answer is never attached automatically. Personal wording inside a question is still personal.
+For a [learning guide](../skills/magpie/assets/guide.md), say **“Keep this guide for practice”** in your local plugin and review the proposed goal. After saving it, try **“Have Duet quiz me on this guide tomorrow”** or **“Have Grok Bot quiz me on this guide today.”** Choose one. Neither the guide nor the goal turns on check-ins. Keep the HTML, predictions and source files on your device.
+
+1. In the plugin or desk, turn on **Check-ins** if you want them. Choose a recipient and date and preview the exact text. Check the question itself for names, sensitive details and hints. A title, source or past answer is never attached automatically. Personal wording inside a question is still personal.
 2. If you want this question to leave your device, reserve it. Copy just the approved message to the private conversation you chose. A reservation counts against that date even if you decide to keep the message private.
 3. If the assistant is active on that day, it can bring up the question during a relevant conversation. The date is advisory on another device. Nothing here makes a cloud assistant wake up or guarantees delivery.
 4. Paste its reply into the local desk. Check the preview. An expired question, changed lesson or paused permission prevents import. You decide whether to record a practice attempt or observation. Never paste an assistant reply into a terminal.

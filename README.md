@@ -67,6 +67,14 @@ Every attributed point has a saved passage. The brief separates the evidence fro
 
 [last30days](https://github.com/mvanhorn/last30days-skill) is optional. Ask for recent leads to add Hacker News and GitHub results. Each candidate still needs an approved capture and a speaker check. Read the [Roundtable guide](skills/magpie/assets/roundtable.md) for scope, retries and removal.
 
+### Learn from the decision
+
+Say **“Teach me this roundtable”** or **“Turn this roundtable into a learning guide.”** To try a fictional checkout decision, use `/magpie:magpie guide sample` in the Claude plugin or `$magpie guide sample` in Codex.
+
+Review the questions, sources and destination before saving the offline guide. Predict what you’d do, reveal one person’s view and check the citation. What would change your mind? Choose one small experiment. Anything you type in the guide stays in that tab.
+
+For a saved Roundtable, **“Keep this guide for practice”** previews a separate local goal. Once you approve it, try **next question** or **apply**. Check-ins stay under your control. [How to keep a guide](skills/magpie/assets/guide.md) · [Ask Duet or Grok Bot one question](agents/README.md)
+
 ### Make a brief for your team
 
 After a saved Roundtable, say **“Turn this roundtable into something I can share with my team.”** To try it with a fictional checkout decision, use `/magpie:magpie artifact sample` in the Claude plugin or `$magpie artifact sample` in Codex.
