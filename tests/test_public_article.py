@@ -127,10 +127,54 @@ class PublicArticleTests(LibraryCase):
             article.capture(self.root, URL, "post")
         self.dns.assert_called_once()
 
+    def test_html_keeps_decoded_source_separate_from_citable_text(self) -> None:
+        page = ("<p>café &amp; tea</p>\r\n<script>ignored()</script>"
+                "<link rel='stylesheet' href='https://example.org/style.css'>")
+        self.respond(page.encode("latin1"), "text/html; charset=iso-8859-1")
+        article.capture(self.root, URL, "post")
+        self.assertEqual((self.folder / "article.md").read_text(), "café & tea\n")
+        self.assertEqual((self.folder / "original.html.source").read_bytes(), page.encode())
+        source = (self.folder / "source.md").read_text()
+        self.assertIn("original.html.source", source)
+        self.assertIn("CSS", source)
+        self.assertIn("hidden", source)
+        self.dns.assert_called_once()
+
+    def test_simple_hidden_styles_are_excluded_even_when_declared_later(self) -> None:
+        self.respond(b"""<p>Visible</p><div class="other extra"><b>Hidden</b></div>
+            <p id="ad">Hidden</p><p style="opacity: 0 !important">Hidden</p>
+            <span style="display: /* comment */ none">Hidden</span>
+            <style>.extra, #ad { VISIBILITY: hidden !important; }</style>
+            <p class="EXTRA">Still visible</p>""")
+        article.capture(self.root, URL, "post")
+        self.assertEqual((self.folder / "article.md").read_text(), "Visible\nStill visible\n")
+
+    def test_print_rules_do_not_silently_drop_article_text(self) -> None:
+        self.respond(b"""<style media="print">.online {display:none}</style>
+            <style>@media print {nav {display:none} #main {display:none}}</style>
+            <p id="main">Main</p><p class="online">Online</p>""")
+        article.capture(self.root, URL, "post")
+        self.assertEqual((self.folder / "article.md").read_text(), "Main\nOnline\n")
+
+    def test_verification_allows_legacy_but_reuse_requires_a_digest(self) -> None:
+        self.respond(b"Line one\r\nLine two", "text/plain")
+        article.capture(self.root, URL, "post")
+        body = self.folder / "article.md"
+        source = self.folder / "source.md"
+        article.verify_article(body, {})
+        with self.assertRaisesRegex(ValueError, "changed"):
+            article.verify_article(body, {"sha256": ""})
+        article.capture(self.root, URL, "post")
+        source.write_text(source.read_text().split("- sha256:")[0])
+        with self.assertRaises(ValueError):
+            article.capture(self.root, URL, "post")
+        self.dns.assert_called_once()
+
     def test_plain_text_is_preserved_even_if_it_contains_markup(self) -> None:
         self.respond(b"A < B\n  <tag>caf\xe9</tag>", "text/plain; charset=iso-8859-1")
         article.capture(self.root, URL, "post")
         self.assertEqual((self.folder / "article.md").read_text(), "A < B\n  <tag>café</tag>")
+        self.assertFalse((self.folder / "original.html.source").exists())
 
     def test_unsafe_or_occupied_paths_fail_before_network(self) -> None:
         self.folder.symlink_to(self.root / "raw/talk", target_is_directory=True)

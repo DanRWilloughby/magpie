@@ -109,13 +109,56 @@ _BLOCKS = {
 _VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param",
          "source", "track", "wbr"}
 _SKIP = {"script", "style", "template", "noscript", "iframe", "svg"}
+_CSS_COMMENT = re.compile(r"/\*.*?(?:\*/|\Z)", re.DOTALL)
+_HIDDEN = re.compile(
+    r"(?:^|;)(?:display:none|visibility:(?:hidden|collapse)|content-visibility:hidden|"
+    r"opacity:0(?:\.0+)?%?)(?:!important)?(?:;|$)"
+)
+
+
+def _hides_text(style: str) -> bool:
+    compact = re.sub(r"\s+", "", _CSS_COMMENT.sub("", style))
+    return bool(_HIDDEN.search(compact.lower()))
+
+
+class _Styles(HTMLParser):
+    """Collect simple selectors before extracting text, even for styles late in the page."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.in_style = False
+        self.hidden: set[str] = set()
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        media = dict(attrs).get("media") or ""
+        self.in_style = tag == "style" and media.strip().lower() in {"", "all", "screen"}
+
+    def handle_endtag(self, tag: str) -> None:
+        self.in_style = False
+
+    def handle_data(self, data: str) -> None:
+        if not self.in_style:
+            return
+        # Ignore nested rules such as @media print. We cannot evaluate their conditions.
+        depth = 0
+        for rule in _CSS_COMMENT.sub("", data).split("}"):
+            depth += rule.count("{") - 1
+            if depth != 0:
+                continue
+            selectors, _, declarations = rule.partition("{")
+            if _hides_text(declarations):
+                for selector in selectors.split(","):
+                    simple = selector.strip()
+                    if re.fullmatch(r"[.#]?[\w-]+", simple):
+                        self.hidden.add(simple if simple.startswith((".", "#")) else simple.lower())
 
 
 class _Visible(HTMLParser):
     """Keep adjacent inline text together, with each block on a separate citation line."""
 
-    def __init__(self) -> None:
+    def __init__(self, hidden_selectors: set[str]) -> None:
         super().__init__()
+        self.hidden_selectors = hidden_selectors
         self.body: list[str] = []
         self.title: list[str] = []
         self.in_title = False
@@ -123,9 +166,12 @@ class _Visible(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = dict(attrs)
-        style = re.sub(r"\s+", "", attributes.get("style") or "").lower()
-        if (self.hidden or tag in _SKIP or "hidden" in attributes or "display:none" in style
-                or "visibility:hidden" in style):
+        classes = (attributes.get("class") or "").split()
+        if (self.hidden or tag in _SKIP or "hidden" in attributes
+                or _hides_text(attributes.get("style") or "")
+                or tag in self.hidden_selectors
+                or "#" + (attributes.get("id") or "") in self.hidden_selectors
+                or any("." + name in self.hidden_selectors for name in classes)):
             if tag not in _VOID:
                 self.hidden.append(tag)
         elif tag == "title":
@@ -148,11 +194,16 @@ class _Visible(HTMLParser):
             target.append(re.sub(r"[ \t\n\r\f]+", " ", data))
 
 
-def _article(url: str) -> tuple[str, str]:
+def _article(url: str) -> tuple[str, str, str | None]:
     mime, text = get(url)
     title = url
+    original = None
     if mime == "text/html":
-        page = _Visible()
+        original = text
+        styles = _Styles()
+        styles.feed(text)
+        styles.close()
+        page = _Visible(styles.hidden)
         page.feed(text)
         page.close()
         title = " ".join("".join(page.title).split()) or url
@@ -160,7 +211,17 @@ def _article(url: str) -> tuple[str, str]:
         text = "\n".join(line for line in lines if line) + "\n"
     if not text.strip() or "\x00" in text:
         raise ValueError("No readable article text found.")
-    return title, text
+    return title, text, original
+
+
+def verify_article(path: Path, info: dict[str, str]) -> None:
+    """Check the saved text exactly, including line endings. Legacy articles may lack a digest."""
+    from connections import digest
+
+    if "sha256" in info:
+        text = path.read_bytes().decode("utf-8")
+        if not text.strip() or info["sha256"] != digest(text):
+            raise ValueError("The saved article has changed since capture.")
 
 
 def capture(root: Path, url: str, slug: str) -> dict[str, Any]:
@@ -180,23 +241,29 @@ def capture(root: Path, url: str, slug: str) -> dict[str, Any]:
                 raise ValueError("This source already exists. Choose another name.")
             metadata = dict(line[2:].split(": ", 1) for line in source.read_text(
                 encoding="utf-8").splitlines() if line.startswith("- ") and ": " in line)
-            text = body.read_bytes().decode("utf-8")
-            if (metadata.get("url") != url or not text.strip() or metadata.get("sha256") != digest(text)
-                    or not metadata.get("title")):
+            if metadata.get("url") != url or "sha256" not in metadata or not metadata.get("title"):
                 raise ValueError("A different or changed capture already uses this name.")
+            verify_article(body, metadata)
             title = metadata["title"]
             day = date.fromisoformat(metadata.get("fetched", "")).isoformat()
         else:
             if any((root / area / f"{slug}.md").exists() for area in ("notes", "rivals")):
                 raise ValueError("That source name already exists.")
-            title, text = _article(url)
+            title, text, original = _article(url)
             day = date.today().isoformat()
             folder.mkdir(parents=True)
             with body.open("x", encoding="utf-8", newline="") as output:
                 output.write(text)
+            if original is not None:
+                with (folder / "original.html.source").open("x", encoding="utf-8", newline="") as output:
+                    output.write(original)
             with source.open("x", encoding="utf-8") as output:
                 output.write(f"# Source\n\n- url: {url}\n- title: {title}\n- fetched: {day}\n"
                              f"- sha256: {digest(text)}\n")
+                if original is not None:
+                    output.write("\nStatic extraction skips common hidden elements. Complex or external "
+                                 "CSS and JavaScript can affect what readers see. For uncertain passages, "
+                                 "inspect original.html.source as plain text only.\n")
     except (OSError, UnicodeError) as exc:
         raise ValueError("Could not read or save this capture. Check the library folder.") from exc
     return {"path": body.relative_to(root).as_posix(), "title": title, "captured": day, "url": url}

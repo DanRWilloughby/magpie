@@ -19,8 +19,9 @@ Options:
   --slug NAME                     Override the derived slug
   --no-whisper                    Never call a transcription API
   --captions-stdin                Offline JSON input (title, duration in seconds,
-                                  origin and vtt). Requires --transcript-only
-                                  and --no-whisper. Skips all network access.
+                                  origin, vtt, optional channel and channel_id).
+                                  Requires --transcript-only and --no-whisper.
+                                  Skips all network access.
   --json                          Machine-readable receipt on stdout
 """
 from __future__ import annotations
@@ -319,6 +320,8 @@ def _capture(info: media.SourceInfo, out: Path, final_out: Path, slug: str,
     src_lines = ["# Source\n", f"- url: {info.url}", f"- title: {info.title}"]
     if info.channel:
         src_lines.append(f"- channel: {info.channel}")
+    if info.channel_id:
+        src_lines.append(f"- channel-id: {info.channel_id}")
     if info.upload_date:
         src_lines.append(f"- published: {info.upload_date}")
     src_lines += [

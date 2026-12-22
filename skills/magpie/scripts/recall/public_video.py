@@ -106,6 +106,7 @@ def capture(root: Path, url: str, slug: str) -> dict[str, Any]:
     duration = str(details.get("lengthSeconds", ""))
     data = {"title": title if isinstance(title, str) and title.strip() else video,
             "duration": int(duration) if re.fullmatch("[0-9]{1,9}", duration) else 0,
+            "channel": details.get("author"), "channel_id": details.get("channelId"),
             "origin": origin, "vtt": vtt}
     try:
         with tempfile.TemporaryDirectory(prefix="magpie-video-") as cwd:

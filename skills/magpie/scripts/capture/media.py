@@ -138,6 +138,7 @@ class SourceInfo:
     has_video: bool = True  # False → audio-only source: frames are skipped
     caption_origin: str = "unknown"
     caption_vtt: str | None = None  # already fetched by a scoped public reader
+    channel_id: str = ""
 
 
 def supplied_captions(url: str, data: object) -> SourceInfo:
@@ -150,7 +151,12 @@ def supplied_captions(url: str, data: object) -> SourceInfo:
             or not isinstance(vtt, str) or not vtt.startswith("WEBVTT")
             or origin not in ("manual", "automatic", "unknown")):
         raise ValueError("Invalid caption data.")
+    channel, channel_id = data.get("channel"), data.get("channel_id")
+    if not isinstance(channel_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", channel_id):
+        channel_id = ""
     return SourceInfo(title=sanitize_meta(title), duration_s=seconds, is_local=False,
+                      channel=sanitize_meta(channel) if isinstance(channel, str) else "",
+                      channel_id=channel_id,
                       url=validate_remote_url(url), has_subtitles=True, caption_vtt=vtt,
                       caption_origin=origin)
 

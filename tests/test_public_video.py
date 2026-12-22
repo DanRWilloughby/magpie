@@ -17,8 +17,8 @@ MANUAL = {"baseUrl": SUBS, "languageCode": "en", "vssId": ".en"}
 AUTO = {**MANUAL, "baseUrl": SUBS + "&kind=asr", "vssId": "a.en", "kind": "asr"}
 
 
-def page(*tracks: dict[str, str], video: str = "abcdef01234") -> tuple[str, str]:
-    data = {"videoDetails": {"videoId": video, "title": "A\ntalk", "lengthSeconds": "42"},
+def page(*tracks: dict[str, str], video: str = "abcdef01234", **details: str) -> tuple[str, str]:
+    data = {"videoDetails": {"videoId": video, "title": "A\ntalk", "lengthSeconds": "42", **details},
             "captions": {"playerCaptionsTracklistRenderer": {"captionTracks": tracks}}}
     return "text/html", "<script>var ytInitialPlayerResponse = " + json.dumps(data) + ";</script>"
 
@@ -47,6 +47,16 @@ class PublicVideoTests(LibraryCase):
         self.assertEqual(receipt["transcript"]["origin"], "manual")
         self.assertEqual(receipt["frames"]["kept"], 0)
         self.assertNotIn("timedtext", json.dumps(receipt))
+
+    def test_publisher_metadata_is_recorded_without_assuming_a_speaker(self) -> None:
+        channel_id = "UCabcde_fg-0123456789ABC"
+        watch = page(MANUAL, author="Studio\n  One\x1b", channelId=channel_id)
+        with patch("public_video.get", side_effect=[watch, ("text/vtt", VTT)]):
+            public_video.capture(self.root, WATCH, "video")
+        source = (self.root / "raw/video/source.md").read_text().splitlines()
+        self.assertIn("- channel: Studio One", source)
+        self.assertIn(f"- channel-id: {channel_id}", source)
+        self.assertFalse(any(line.startswith("- speaker:") for line in source))
 
     def test_provenance_comes_from_selected_track(self) -> None:
         for expected, track in [("automatic", AUTO), ("unknown", {**MANUAL, "vssId": ""})]:

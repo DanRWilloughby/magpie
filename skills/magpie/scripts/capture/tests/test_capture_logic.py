@@ -369,6 +369,13 @@ class TestCaptureRetry(unittest.TestCase):
         self.fetch.return_value = self.vtt
         self.assertEqual(self.save()["transcript"]["origin"], "automatic")
 
+    def test_malformed_optional_channel_data_cannot_add_source_fields(self) -> None:
+        from media import supplied_captions
+        data = {"title": "Talk", "duration": 12, "vtt": self.vtt, "origin": "manual",
+                "channel": ["Unknown"], "channel_id": "abc\n- url: bad"}
+        info = supplied_captions(self.info.url, data)
+        self.assertEqual((info.channel, info.channel_id), ("", ""))
+
     def test_offline_mode_rejects_network_fallbacks_before_probe(self) -> None:
         from capture import main
         for flags in (["--transcript-only"], ["--no-whisper"]):
