@@ -18,6 +18,10 @@ Options:
                                   Pass the library's raw/<slug>/ to write in place
   --slug NAME                     Override the derived slug
   --no-whisper                    Never call a transcription API
+  --captions-stdin                Offline JSON input (title, duration in seconds,
+                                  origin, vtt, optional channel and channel_id).
+                                  Requires --transcript-only and --no-whisper.
+                                  Skips all network access.
   --json                          Machine-readable receipt on stdout
 """
 from __future__ import annotations
@@ -126,11 +130,14 @@ def _existing(dest: Path, source: str, window: str | None,
 def capture(source: str, detail: str = "standard", transcript_only: bool = False,
             start: float | None = None, end: float | None = None,
             out_dir: Path | None = None, slug: str | None = None,
-            allow_whisper: bool = True, quiet: bool = False) -> Receipt:
+            allow_whisper: bool = True, quiet: bool = False,
+            supplied: media.SourceInfo | None = None) -> Receipt:
     t0 = time.time()
     if not quiet:
         print(f"▸ probing {source}", file=sys.stderr)
-    info = media.probe(source)
+    if supplied is not None and (not transcript_only or allow_whisper or supplied.caption_vtt is None):
+        raise ValueError("Supplied captions are only supported offline.")
+    info = supplied or media.probe(source)
     slug = slug or slugify(info.title)
     if slug in {".", ".."} or Path(slug).name != slug:
         raise ValueError("Use a single folder name for --slug")
@@ -196,18 +203,19 @@ def _capture(info: media.SourceInfo, out: Path, final_out: Path, slug: str,
 
         # ---- transcript: captions first (no download), whisper fallback
         cues: list[transcribe.Cue] = []
+        origin = info.caption_origin
         if not info.is_local:
             log("▸ captions fast path (no download)")
-            vtt_text: str | None = None
-            if info.caption_url:  # direct GET — the probe already found the track
+            vtt_text = info.caption_vtt
+            if vtt_text is None and info.caption_url:
                 vtt_text = media.fetch_caption_text(info.caption_url)
             if vtt_text is None:  # no track in probe, or direct GET failed
+                origin = "unknown"
                 vtt = media.fetch_captions(info.url, work / "subs")
                 if vtt:
                     vtt_text = vtt.read_text(errors="replace")
             if vtt_text:
                 cues = parse_vtt(vtt_text)
-                receipt["transcript"]["method"] = "captions"
 
         video: Path | None = Path(info.url) if info.is_local else None
         # Download when frames are wanted (video sources only — an audio-only
@@ -237,7 +245,11 @@ def _capture(info: media.SourceInfo, out: Path, final_out: Path, slug: str,
 
         transcript_md = cues_to_markdown(cues)
         if not transcript_md:
+            if info.caption_vtt is not None:
+                raise ValueError("No usable caption text.")
             receipt["transcript"]["method"] = "none"
+        elif receipt["transcript"]["method"] == "none":
+            receipt["transcript"].update(method="captions", origin=origin)
         receipt["transcript"]["chars"] = len(transcript_md)
         receipt["transcript"]["est_tokens"] = estimate_transcript_tokens(transcript_md)
 
@@ -308,6 +320,8 @@ def _capture(info: media.SourceInfo, out: Path, final_out: Path, slug: str,
     src_lines = ["# Source\n", f"- url: {info.url}", f"- title: {info.title}"]
     if info.channel:
         src_lines.append(f"- channel: {info.channel}")
+    if info.channel_id:
+        src_lines.append(f"- channel-id: {info.channel_id}")
     if info.upload_date:
         src_lines.append(f"- published: {info.upload_date}")
     src_lines += [
@@ -380,15 +394,21 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--slug", default=None)
     ap.add_argument("--no-whisper", action="store_true")
+    ap.add_argument("--captions-stdin", action="store_true")
     ap.add_argument("--json", action="store_true", dest="as_json")
     args = ap.parse_args(argv)
 
     try:
+        supplied = None
+        if args.captions_stdin:
+            if not args.transcript_only or not args.no_whisper:
+                raise ValueError("--captions-stdin requires --transcript-only --no-whisper.")
+            supplied = media.supplied_captions(args.source, json.load(sys.stdin))
         r = capture(args.source, detail=args.detail,
                     transcript_only=args.transcript_only,
                     start=args.start, end=args.end, out_dir=args.out,
                     slug=args.slug, allow_whisper=not args.no_whisper,
-                    quiet=args.as_json)
+                    quiet=args.as_json, supplied=supplied)
     except (OSError, RuntimeError, ValueError) as e:
         print(f"capture failed: {e}", file=sys.stderr)
         return 1

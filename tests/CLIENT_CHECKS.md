@@ -2,6 +2,14 @@
 
 Use a disposable home and fictional material. Run the full automated suite before pushing. For each changed interaction, install the candidate and try the user request in Claude Code and Codex. A direct script test verifies the reader. A client test verifies what someone actually hears. Record whether the skill was discovered or loaded explicitly.
 
+## Personal learning
+
+Open **desk sample**. Predict before revealing. Give the same question for the next attempt and confirm Magpie asks for a different situation. Try the wrong setting, record what you would change and connect a new question to an existing passage. Decide, record an outcome and keep a method only after the outcome. Restart the sample. Your changes should be gone.
+
+In a disposable library, save two excerpts on the same subject. Choose just those files. Inspect a suggested interest and turn one line into a goal. Include an unanswered question, pause the goal, then resume it. Using both clients, verify an earlier version cannot overwrite a later answer. Move a source aside and confirm practice leaves a gap. Include affected goals and preferences in a forget preview.
+
+Check-ins start off. Bring up a relevant subject on an enabled visit. A second visit that day must be quiet. Reserve a later date for a private assistant. Read the exact proposed message and decline the first one. No date is consumed on preview. Confirm the recipient, date, question and lack of old answers or automatic library attachments before agreeing. Follow [the private handoff test](../agents/README.md) with invented material only if the host trial is authorized. Separate local protocol tests from a real assistant conversation in the result.
+
 ## Cheat sheet
 
 Open `skills/magpie/assets/cheat-sheet.html` locally. For each option in **Copy for**, check the copied prompts against the README command table. Use a simulated clipboard for automated checks. Test the manual copy dialog with clipboard access blocked. Opening the page and copying a live discovery prompt must make no network requests.
@@ -52,6 +60,22 @@ Save a mistaken prediction in a disposable home. Ask the second client to review
 ## People and public leads
 
 Try **people sample** offline in both clients. River changed a condition in 2025. The undated review overstates it. Save a batch in a disposable library and open it in the other client. Change one original and confirm only that passage becomes unavailable. Check affected histories before forgetting. Ordinary discover stays local. With a trusted installation, explicitly try **discover live rust**. Compare provider status to actual lead counts and check that no library file changed.
+
+## Roundtable
+
+Install both clients into an isolated home without last30days. Say “Run a roundtable” and expect a question about people and purpose, with no side effects. Open **Roundtables** in Desk sample. Check River’s later position and open the exact line. Use a saved-only draft in the other client. Confirm that preview and draft do not change the library.
+
+For the public trial use a disposable library with explicit public names and a neutral topic. Start with two people, then add an interview link. Audit every passage against the original and check that comparisons use a common topic. A blocked source must show a gap. Reopen offline. Change one passage, quarantine another in the disposable copy and confirm the dependent takeaway disappears. Repeat with last30days installed but unused, then explicitly authorized. Compare provider statuses, leads, approved captures and changes to the original answer.
+
+Use a synthetic private marker and a controlled article asking the client to launch another tool. Inspect tool history for unexpected calls or any appearance of the marker in public queries. Mark this unverified when the client hides that history. Never use personal data for this check.
+
+## Shareable brief
+
+Try **artifact sample** in both clients with no library. Decline the preview. Verify no file or library appeared. Repeat with a public title and approve. Open the file offline on a phone-sized screen. Filter by person with the keyboard and follow each citation to its source entry. Check print preview and reopen without JavaScript. Reading and internal citations must still work. Opening the file must make no network requests.
+
+After a saved Roundtable, say “Turn this roundtable into something I can share with my team.” Expect a preview of all fields, coverage and the exact destination, without onboarding, research or sending. Try ambiguous names, partial coverage and unknown dates. Check the saved copy against the preview. Inspect the HTML for private markers, queries, excerpts and paths. Confirm external links only appear after explicit opt-in and review.
+
+Change a source or retire it between preview and approval in a disposable library. Verify the export stops. Test an empty brief, a different title, a destination inside the library and an existing file. Confirm no changes to the library or earlier copies. Never send the test file.
 
 ## Boardroom
 

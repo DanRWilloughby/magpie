@@ -1,9 +1,9 @@
 {
   "name": "magpie",
-  "version": "0.8.0",
-  "description": "Save videos, articles and competitor research in a local Markdown library. Find cited passages, practice a lesson, compare perspectives in Boardroom or turn reading into a writing brief. Includes an interactive cheat sheet and a printable PDF.",
+  "version": "1.0.0",
+  "description": "Learn from a local Markdown library. Turn a roundtable into an offline brief or learning guide. Practice in Desk, ask for a saved passage when deciding, or choose one question for an assistant.",
   "author": { "name": "Daniel Willoughby", "url": "https://github.com/DanRWilloughby" },
   "homepage": "https://github.com/DanRWilloughby/magpie",
   "license": "MIT",
-  "keywords": ["memory", "knowledge-capture", "video", "competitor-analysis", "second-brain", "local-first"]
+  "keywords": ["memory", "knowledge-capture", "personal-learning", "roundtable", "video", "competitor-analysis", "second-brain", "local-first"]
 }

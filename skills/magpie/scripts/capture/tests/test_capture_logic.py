@@ -364,6 +364,33 @@ class TestCaptureRetry(unittest.TestCase):
         self.fetch.return_value = self.vtt
         self.assertEqual(self.save()["transcript"]["method"], "captions")
 
+    def test_direct_track_origin_is_saved(self) -> None:
+        self.info.caption_origin = "automatic"
+        self.fetch.return_value = self.vtt
+        self.assertEqual(self.save()["transcript"]["origin"], "automatic")
+
+    def test_malformed_optional_channel_data_cannot_add_source_fields(self) -> None:
+        from media import supplied_captions
+        data = {"title": "Talk", "duration": 12, "vtt": self.vtt, "origin": "manual",
+                "channel": ["Unknown"], "channel_id": "abc\n- url: bad"}
+        info = supplied_captions(self.info.url, data)
+        self.assertEqual((info.channel, info.channel_id), ("", ""))
+
+    def test_offline_mode_rejects_network_fallbacks_before_probe(self) -> None:
+        from capture import main
+        for flags in (["--transcript-only"], ["--no-whisper"]):
+            with patch("media.probe") as probe, patch("sys.stderr", io.StringIO()) as err:
+                self.assertEqual(main([self.info.url, "--captions-stdin", *flags]), 1)
+                self.assertIn("requires", err.getvalue())
+                probe.assert_not_called()
+
+    def test_downloader_fallback_does_not_inherit_direct_track_origin(self) -> None:
+        self.info.caption_origin = "manual"
+        fallback = self.out.parent / "other.vtt"
+        fallback.write_text(self.vtt)
+        with patch("media.fetch_captions", return_value=fallback):
+            self.assertEqual(self.save()["transcript"]["origin"], "unknown")
+
     def test_different_clips_with_same_display_time_are_refused(self) -> None:
         capture(self.info.url, start=1.1, out_dir=self.out, allow_whisper=False)
         with self.assertRaisesRegex(RuntimeError, "window"):

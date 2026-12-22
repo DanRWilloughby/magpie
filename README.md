@@ -1,23 +1,59 @@
-# Magpie 0.8
+# Magpie 1.0
 
-Magpie gives Claude Code and Codex a shared Markdown library on your machine. Save a talk, find the passage that answered a question, ask for a quiz or turn what you learned into a draft.
+You read how to freeze a bird in flight. A week later a train goes by. You want the number on the engine sharp and the trees behind it streaked. What would you do with the camera?
+
+Magpie keeps the passage you saved, asks a different question later and lets you check your answer against the original line. When the idea changes a real decision, you can come back and see how that decision turned out.
+
+Open a visual learning desk or use Claude Code and Codex with the same local Markdown library. Your existing captures, lessons, people and questions still work.
 
 **[One-page cheat sheet (PDF)](skills/magpie/assets/cheat-sheet.pdf)** · **[Interactive cheat sheet (HTML)](skills/magpie/assets/cheat-sheet.html)** · [Install](#install) · [What changed](#whats-new-in-magpie)
 
 ## Try it in two minutes
 
+Double-click **Try Magpie.command** on a Mac with Python 3.9+, or run this from the checkout on macOS or Linux.
+
+```bash
+python3 -B skills/magpie/scripts/recall/desk.py --sample
+```
+
+The browser opens a fictional library. Answer a question before looking at the original. Then try a different decision, consult a saved perspective and check the result. Close the desk with Control-C in the terminal. The sample disappears and your personal library stays untouched. A browser-only [photography exercise](teaser/index.html) also works directly from the checkout.
+
+## Start with your own question
+
+Run `python3 -B skills/magpie/scripts/recall/desk.py --library "$HOME/Documents/Magpie"` with an existing library, or substitute its full path. Set up an empty library with **init** if needed. Only open the local address on your own computer.
+
+- **Pick something you want to do.** Choose a line from a saved source, paste an excerpt or reuse a lesson. Put the questions in order and leave a gap where a source is missing.
+- **Let an interest emerge.** Choose which files to compare. Inspect the matching lines, mute a suggestion or turn it into a goal. Selecting sources and enabling check-ins are separate choices.
+- **Try it again.** Make a prediction. Compare it with the source. When you need help, the question comes back sooner. A practice rating only records your judgment.
+- **Use it.** Consult people whose words you saved. Record an earlier plan, a decision, the test and eventually the result. Keep a useful method with an exception.
+- **Give an assistant one question.** Check-ins start off. Once enabled, a local visit may surface one question. For Duet or Grok Bot you can review and copy a dated question by hand, then bring your answer back for review. No account connection, timer or library upload. See the [private handoff](agents/README.md).
+
+Read the [personal learning guide](skills/magpie/assets/learning.md) for the chat commands, records and safeguards.
+
+## Use a skill client
+
 On GitHub, open the HTML file above and choose **Download raw file**. Open the saved file in your browser. Choose **Copy for**, click a prompt, then paste it into your assistant. The page only copies text. If the browser blocks copying, select the prompt in the dialog and copy it manually.
 
 | Where you’re working | Choose | Try this |
 | --- | --- | --- |
-| Repository root, without installing | Local checkout | `Read skills/magpie/SKILL.md from this checkout and run boardroom sample` |
-| Claude Code with the local skill | Claude Code | `/magpie boardroom sample` |
-| Claude Code with the marketplace plugin | Claude plugin | `/magpie:magpie boardroom sample` |
-| Codex with the local skill | Codex | `$magpie boardroom sample` |
+| Repository root, without installing | Local checkout | `Read skills/magpie/SKILL.md from this checkout and run desk sample` |
+| Claude Code with the local skill | Claude Code | `/magpie desk sample` |
+| Claude Code with the marketplace plugin | Claude plugin | `/magpie:magpie desk sample` |
+| Codex with the local skill | Codex | `$magpie desk sample` |
 
-Start with **boardroom sample** to see three fictional perspectives on one decision. Try **teach sample**, **review sample**, **people sample**, **revisit sample** or **ideas sample** to explore without using your own library. **Discover live** sends a public search query only when you run it.
+Try **boardroom sample** to see three fictional perspectives on one decision. Try **teach sample**, **review sample**, **people sample**, **revisit sample** or **ideas sample** to explore without using your own library. **Discover live** sends a public search query only when you run it.
 
 For a browser-only exercise, download and open the [offline lesson](skills/magpie/assets/lesson.html). Predict what happens when two recordings share a destination, then check your answer. No assistant or account needed.
+
+## Bring back a passage while you work
+
+In a private Claude Code or Codex chat, tell Magpie **“Bring back useful things I saved as we work.”** The decision companion starts off. Magpie suggests a few situations from your saved sources, including when to stay quiet. Review the exact quotes, questions and citations before turning it on. You can start with one capture or a previous learning guide. No course or practice check-in is required.
+
+Suppose you say, “The receipt never arrived, so I’ll place the order again.” Magpie might ask, “Want a saved passage before you try that order again?” Say yes for the source, a reason to question it and one thing to try. Or pass and keep working. Reloading the order history should get no interruption. You can also ask for a [Roundtable](#run-a-roundtable).
+
+Say **“Record that it changed my plan”** if it did. After a week, a similar choice can prompt a question about what you actually did. **“Mark that irrelevant”** mutes the suggestion. **“Pause the decision companion”** stops future offers. You can invite it into a new conversation with the same opening request.
+
+The [companion](skills/magpie/assets/decision.md) shares one daily offer with learning check-ins across both clients. It works in the active conversation only. Your assistant sees the selected material. Magpie stores the approved selection, offers and any feedback you choose to record locally. To take one passage to Duet, Grok Bot, OpenAI dots, Meta Muse or another private chat, [review and copy a dated message](agents/decision-companion/README.md) yourself.
 
 ## Revisit something you learned
 
@@ -30,6 +66,32 @@ For a real lesson, explain your prediction and say **save lesson**. Use **review
 Try **people sample** to see how River changed their mind about retrying orders. **Collect for NAME** previews passages across saved articles and interviews. Approve the ones to keep, then use **person NAME** to compare dated statements, secondhand accounts and gaps.
 
 **Discover live rust** explicitly sends the public query “rust” to the optional [last30days](https://github.com/mvanhorn/last30days-skill) engine. It requests Hacker News and GitHub in a temporary home without inherited credentials. For live search use Python 3.12+ with last30days v3. Install a trusted copy separately under `~/.agents/skills/last30days` or `~/.claude/skills/last30days`. Search results are leads. Check the original before adding a passage. All other People commands work offline with saved sources.
+
+## Run a roundtable
+
+Say **Run a roundtable**. Magpie asks who to involve and what you want to learn. Mix names, links and people you already study. For a quick example, open **Roundtables** in the practice desk and follow one citation into the fictional source.
+
+Magpie checks your library first. If you want new research, review the public queries, links and what will be saved. A search-capable client can find original sources from names alone. Without search, supply links or use your existing captures. The reader accepts public HTTPS articles and English captions on supported YouTube videos. Inaccessible pages and unclear speakers leave visible gaps.
+
+Every attributed point has a saved passage. The brief separates the evidence from Magpie’s suggested experiment. Ask to add a source or resume later. **Roundtables** in Desk shows saved results offline. The private question and brief stay in your chosen Markdown library. The client model can process them during the conversation.
+
+[last30days](https://github.com/mvanhorn/last30days-skill) is optional. Ask for recent leads to add Hacker News and GitHub results. Each candidate still needs an approved capture and a speaker check. Read the [Roundtable guide](skills/magpie/assets/roundtable.md) for scope, retries and removal.
+
+### Learn from the decision
+
+Say **“Teach me this roundtable”** or **“Turn this roundtable into a learning guide.”** To try a fictional checkout decision, use `/magpie:magpie guide sample` in the Claude plugin or `$magpie guide sample` in Codex.
+
+Review the questions, sources and destination before saving the offline guide. Predict what you’d do, reveal one person’s view and check the citation. What would change your mind? Choose one small experiment. Anything you type in the guide stays in that tab.
+
+For a saved Roundtable, **“Keep this guide for practice”** previews a separate local goal. Once you approve it, try **next question** or **apply**. Check-ins stay under your control. [How to keep a guide](skills/magpie/assets/guide.md) · [Ask Duet or Grok Bot one question](agents/README.md)
+
+### Make a brief for your team
+
+After a saved Roundtable, say **“Turn this roundtable into something I can share with my team.”** To try it with a fictional checkout decision, use `/magpie:magpie artifact sample` in the Claude plugin or `$magpie artifact sample` in Codex.
+
+Magpie shows you the destination and everything your team would see. Your question becomes the title unless you give it a public one. Check the wording for private details. Public HTTPS links are optional. Raw passages and search queries stay out of the file.
+
+Approve the preview to save one HTML file. Open it offline, filter by person, follow the numbered citations or print it. Your colleagues need only a browser. You decide who gets a copy. Forgetting a source later cannot recall that copy. [How the preview and export work](skills/magpie/assets/artifact.md)
 
 ## Bring three perspectives to one decision
 
@@ -95,7 +157,7 @@ For a local checkout, choose one install command on macOS or Linux with Bash and
 
 Both cheat sheets come with the skill in its `assets/` folder. Restart the client. Try `/magpie demo` in Claude Code or `$magpie demo` in Codex. Ask Magpie to run doctor, then start. Local skills go under `~/.claude/skills/magpie` and `~/.agents/skills/magpie` respectively. The installer leaves a previous skill copy outside the skills folder and prints its location. It refuses linked installations.
 
-For the distributed version, choose one of the following alternatives. A client that copies only the skill folder can set up its own library by running Magpie's `init` command.
+To install from GitHub, choose one of the options below. A client that copies only the skill folder can set up its own library by running Magpie's `init` command.
 
 ```bash
 # Claude Code plugin marketplace
@@ -103,7 +165,7 @@ For the distributed version, choose one of the following alternatives. A client 
 /plugin install magpie@magpie
 
 # skills.sh
-npx skills add DanRWilloughby/magpie
+npx skills add DanRWilloughby/magpie --skill magpie
 
 # or clone it
 git clone https://github.com/DanRWilloughby/magpie && cd magpie && ./install.sh
@@ -119,13 +181,13 @@ Media capture reserves one destination at a time. Keep any unexpected files and 
 
 ## Why this exists
 
-Three failure modes, and I kept hitting all of them.
+What makes a source worth keeping?
 
 **Watch-then-discard.** The agent watches the video, answers your question brilliantly, and the workdir gets deleted. Next week you ask about the same video and it starts from zero. The capability was never the problem. Keeping is the problem.
 
 **The bookmark graveyard.** You saved 400 bookmarks because saving feels like knowing. A bookmark is a URL and a pang of intention. Nothing was extracted, so nothing compounds.
 
-**47,000 loose skills.** The ecosystem's answer to everything is another skill to install. Curation beats volume. A small set that works as one system outperforms a pile that doesn't know itself. Magpie is one front door.
+**The next decision.** The wording changes. The stake changes. The useful part is recognizing which idea still applies, then seeing what happens when you use it.
 
 ## How it works
 
@@ -149,7 +211,7 @@ Two axes, one command.
 
 The same URL can be steal or rival. The relationship decides, and only you know the relationship.
 
-Rival is the one I built Magpie for. Every competitor gets one living dossier — positioning in their words, features against yours, pricing, what to counter and what to adopt. Re-capture next quarter and it tells you what changed on their pricing page. Nobody's agent does that today.
+Rival is the one I built Magpie for. Every competitor gets one living dossier — positioning in their words, features against yours, pricing, what to counter and what to adopt. Re-capture next quarter and it tells you what changed on their pricing page.
 
 ## What you end up with
 
@@ -157,8 +219,11 @@ Magpie keeps captures, notes, competitor snapshots, followed questions, lessons 
 
 ## What's new in Magpie
 
+**1.0** lets you practice a lesson, bring sources to a roundtable, save a decision and come back to see what happened. An optional companion can suggest one check-in. You choose what to share and when. A hosted assistant still needs a separate connection.
+
 | Version | Changes on main |
 | --- | --- |
+| [1.0](https://github.com/DanRWilloughby/magpie/pull/10) | Set goals, practice on the Desk, check a roundtable against the original passages and follow up on a decision. |
 | [0.8](https://github.com/DanRWilloughby/magpie/pull/8) | Compare, debate or get advice on one decision using three or more saved perspectives. |
 | [0.7](https://github.com/DanRWilloughby/magpie/pull/7) | Build dated profiles and optionally discover new public sources through last30days. |
 | [0.6](https://github.com/DanRWilloughby/magpie/pull/6) | Save a learning attempt and apply the lesson in a new scenario. |

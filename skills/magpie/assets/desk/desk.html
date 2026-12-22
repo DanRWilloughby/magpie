@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="magpie" content="<!--KEY-->">
+<meta name="theme-color" content="#f8f6ef">
+<title>Magpie · Learning desk</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="desk.css">
+<script src="art.js" defer></script>
+<script src="desk.js" defer></script>
+<script src="actions.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to your desk</a>
+<header class="mast">
+  <a class="logo" href="#today"><img width="53" height="43" src="mark.svg" alt="">Magpie<span>1.0</span></a>
+  <nav aria-label="Learning desk">
+    <a href="#today">Today</a><a href="#goals">Goals</a><a href="#library">Library</a>
+    <a href="#roundtables">Roundtables</a><a href="#explore">Explore</a><a href="#checkins">Check-ins</a>
+  </nav>
+  <button type="button" class="solid" data-action="capture"><span aria-hidden="true">＋</span> Save a passage</button>
+</header>
+<div class="edition"><div id="edition"></div><div id="date"></div></div>
+<div id="notice" role="status" aria-live="polite"></div>
+<main id="main" tabindex="-1"><h1>Opening the desk…</h1></main>
+<dialog aria-labelledby="title">
+ <div class="dialogTop"><h2 id="title"></h2><button class="circle" type="button" aria-label="Close" data-action="close">×</button></div>
+ <div id="editor"></div><p class="formError" role="alert"></p>
+</dialog>
+<footer><div>Magpie <span>·</span> Personal learning</div><button type="button" class="text" data-action="help">How the desk works</button></footer>
+<noscript>This local desk needs JavaScript. The same library is available through the Magpie skill.</noscript>
+</body>
+</html>

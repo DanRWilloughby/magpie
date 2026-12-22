@@ -20,6 +20,13 @@ def board(root: Path, question: str, mode: str, slugs: list[str]) -> Data:
         raise ValueError("Supply a decision to discuss.")
     if len(slugs) < 3 or len(set(slugs)) != len(slugs):
         raise ValueError("Select at least three distinct people.")
+    return perspectives(root, question, mode, slugs)
+
+
+def perspectives(root: Path, question: str, mode: str, slugs: list[str]) -> Data:
+    """A personal faculty can start with one mentor. Boardroom still requires three."""
+    if not slugs or len(set(slugs)) != len(slugs):
+        raise ValueError("Choose distinct people.")
     profiles = [timeline(root, slug) for slug in slugs]
     identities = [" ".join(p["name"].casefold().split()) for p in profiles if p["name"]]
     if len(set(identities)) != len(identities):
