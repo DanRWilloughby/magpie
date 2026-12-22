@@ -1,9 +1,15 @@
 """The guide remains readable without JavaScript and writes no predictions."""
 from __future__ import annotations
 
+import sys
 import unittest
 
-from test_artifact_render import Tags, example, render
+from test_artifact_render import Tags, example
+from test_learning import SCRIPTS
+
+sys.path.insert(0, str(SCRIPTS))
+
+from artifact_render import render
 
 
 class GuideRendering(unittest.TestCase):

@@ -86,6 +86,12 @@ document.querySelector("#reset").addEventListener("click", () => {
 });
 document.querySelector('a[href="#try"]').addEventListener("click", () => { synthesis.hidden = false; });
 window.addEventListener("hashchange", followLink);
+// Switching questions leaves the fragment intact. A repeated link has no hashchange.
+for (const back of document.querySelectorAll(".back")) {
+  back.addEventListener("click", () => {
+    if (back.hash === location.hash) followLink();
+  });
+}
 window.addEventListener("pagehide", reset);
 reset();
 followLink();

@@ -79,9 +79,17 @@
   .lesson-cover h1 {font-size:24pt}
   .lesson-cover .plate {max-width:130pt}
   .prompt,.takeaway {display:block}
-  .challenge,.takeaway {padding:12pt 0;break-inside:avoid}
+  .challenge,.takeaway {padding:8pt 0;break-inside:avoid}
   .prompt h2 {font-size:15pt;margin-top:4pt}
-  .evidence {padding:10pt;margin-top:10pt}
-  .claim,.takeaway p {font-size:12pt}
-  .reflect {padding-top:5pt;margin:6pt 0 0;font-size:10pt}
+  .evidence {padding:7pt 10pt;margin-top:6pt}
+  .evidence .eyebrow {display:none}
+  .evidence h3 {margin:0 0 4pt;font-size:13pt}
+  .claim,.takeaway p {font-size:11.5pt}
+  .reflect {padding-top:4pt;margin:4pt 0 0;font-size:10pt}
+  #sources {margin:12pt 0}
+  #sources>p {break-after:avoid;margin-top:4pt}
+  #sources ol {break-before:avoid;margin-top:9pt}
+  #sources li {padding:7pt 0}
+  #sources li:first-child {break-before:avoid}
+  footer {padding:8pt 0 0;break-inside:avoid}
 }
