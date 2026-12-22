@@ -2,12 +2,13 @@
 from __future__ import annotations
 
 import json
+import tempfile
 from pathlib import Path
 
 from connections import SLUG
 from people import timeline
 from recall import link_identity, search
-from records import Data, append, entries, names, required
+from records import Data, append, entries, names, refers_to, required
 
 
 class PublicReaders:
@@ -59,6 +60,28 @@ class Sessions:
 
     def history(self, slug: str) -> list[Data]:
         return entries(self.area, slug)
+
+    def slugs(self) -> list[str]:
+        return names(self.area)
+
+    def affected(self, source: str) -> list[str]:
+        if not SLUG.fullmatch(source):
+            raise ValueError("Choose the original capture slug.")
+        return [slug for slug in self.slugs() if any(
+            any(item["slug"] == source for item in record["items"])
+            or any(refers_to(point["source"], source)
+                   for point in record.get("sealed", {}).get("points", []))
+            for record in self.history(slug))]
+
+    def retire(self, slug: str, version: int) -> str:
+        trash = self.root / ".trash"
+        if trash.is_symlink() or not version or len(self.history(slug)) != version:
+            raise ValueError("Check the session and quarantine folder.")
+        trash.mkdir(exist_ok=True)
+        dest = Path(tempfile.mkdtemp(dir=trash, prefix="roundtable-")) / "roundtables" / slug
+        dest.parent.mkdir()
+        (self.area / slug).rename(dest)
+        return dest.relative_to(self.root).as_posix()
 
     def save(self, slug: str, version: int, state: Data) -> None:
         append(self.area, slug, version, state)

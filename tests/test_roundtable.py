@@ -116,3 +116,52 @@ class RoundtableTests(LibraryCase):
         item = {"url": url, "person": "Kit", "origin": "recent"}
         approved = self.table("approve", result["version"], {"items": [item]})
         self.assertEqual(approved["items"][0]["status"], "pending")
+
+    def test_affected_includes_earlier_revisions_and_retiring_preserves_original(self) -> None:
+        self.table("start", 0, self.plan)
+        self.table("brief", 1, study())
+        self.table("brief", 2, {"points": [], "gaps": {"Kit": "Missing", "River": "Missing"}})
+        self.assertEqual(self.cli("roundtable", "affected", "talk")["roundtables"], ["retry"])
+        self.table("retire", 1, error="Stale")
+        self.table("retire", 3)
+        self.assertTrue(self.source.is_file())
+        self.assertTrue(list((self.root / ".trash").rglob("000003.md")))
+        self.assertEqual(self.cli("roundtable", "list")["roundtables"], [])
+
+    def test_interrupted_capture_reconciles_without_reopening_network(self) -> None:
+        from roundtable_store import Sessions
+        library = Sessions(self.root)
+        item = {"person": "Kit", "url": "https://example.org/post"}
+        first = self.table("start", 0, {**self.plan, "items": [item]})
+        slug = first["items"][0]["slug"]
+        state = library.history("retry")[-1]
+        state["items"][0]["status"] = "started"
+        library.save("retry", 1, state)
+        (self.root / "index.md").write_text("## articles\n")
+        (self.root / "log.md").write_text("")
+        raw = self.root / "raw" / slug
+        raw.mkdir()
+        (raw / "article.md").write_text("A source.")
+        (raw / "source.md").write_text("- url: https://example.org/post\n- title: My workshop\n")
+        recovered = self.table("capture", 2)
+        self.assertEqual(recovered["items"][0]["status"], "captured")
+        self.table("capture", recovered["version"])
+        self.assertEqual((self.root / "log.md").read_text().count(slug), 1)
+        self.assertEqual(len(list(self.root.glob("raw/source-*"))), 1)
+        self.assertEqual(self.cli("roundtable", "affected", slug)["roundtables"], ["retry"])
+
+    def test_retry_needs_a_new_attempt_and_identity_resolution_is_explicit(self) -> None:
+        from roundtable_store import Sessions
+        library = Sessions(self.root)
+        item = {"person": "Kit", "url": "https://example.org/post"}
+        self.table("start", 0, {**self.plan, "limit": 1, "items": [item]})
+        state = library.history("retry")[-1]
+        state["items"][0].update(status="started")
+        library.save("retry", 1, state)
+        interrupted = self.table("capture", 2)
+        self.assertEqual(interrupted["items"][0]["status"], "failed")
+        self.table("retry", 3, {"url": item["url"]}, error="limit")
+        retry = self.table("retry", 3, {"url": item["url"], "limit": 2})
+        self.assertEqual(retry["items"][0]["status"], "pending")
+        resolved = self.table("identify", 4, {"person": "Kit", "name": "Kit Guest"})
+        self.assertEqual(resolved["items"][0]["person"], "Kit Guest")

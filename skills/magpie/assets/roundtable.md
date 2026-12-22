@@ -30,6 +30,13 @@ Prefer the person's own work and credited interviews regardless of age. Show new
 
 Run `capture SLUG --version N` on request for pending items. The public article reader fetches a single HTTPS page. Use `reader` of `video` for a YouTube video. Disclose the canonical watch URL and its same-video English caption request on www.youtube.com. The capture engine runs offline on that caption track. No other video hosts, redirects or sign-in fallbacks. Always report gaps. Offer a saved transcript or another URL for blocked, redirected or unsupported sources. Use `show` to resume locally. An empty transcript or unverified lead never supports a claim.
 
+## Resume or change the question's sources
+
+- `list` lists saved sessions. `show SLUG` opens the latest brief with local revalidation. If a source changed, show the remaining coverage, ask to review the changed original and withhold dependent interpretation. Use `brief` again for a fresh review. Keep other people's valid points. A different question gets a new session.
+- After checking identity, use `identify SLUG --version N` with `{"person":"Guest in the first interview","name":"Confirmed name"}`. This retires the previous interpretation until rechecked. Never attach existing claims to a new name without reviewing them.
+- On an explicit request to continue, use `capture` again. Completed items are skipped. A started item can recover from an intact local capture. If no capture exists it is marked interrupted. Only retry after approval via `retry SLUG --version N` with the exact failed `url` and an increased `limit` if needed. Then run `capture`. For a search interrupted after issue, use the client's existing results or ask for a link. No automatic retry.
+- When asked to delete a session, preview its exact question, slug and history. On confirmation run `retire SLUG --version N` to move the whole session under `.trash/`. Shared originals, notes and People remain. To remove one of those originals use the main forget procedure.
+
 ## Optional recent leads
 
 Only if the learner explicitly requests last30days, confirm one neutral public query. Run `recent SLUG --version N` with `{"query":"Kit workshop"}`. This requests Hacker News and GitHub with the separately installed engine on Python 3.12+, no inherited credentials and no cookies. For an explicitly chosen local agent export, use `report SLUG --version N` with `{"path":"/absolute/path/to/report.json"}`. Both save the lead list to the session. Never install, start or require a provider in ordinary research.

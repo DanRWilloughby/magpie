@@ -10,6 +10,9 @@ from records import Data, required
 
 
 class Library(Protocol):
+    def slugs(self) -> list[str]: ...
+    def affected(self, source: str) -> list[str]: ...
+    def retire(self, slug: str, version: int) -> str: ...
     def candidates(self, name: str) -> Data: ...
     def history(self, slug: str) -> list[Data]: ...
     def save(self, slug: str, version: int, state: Data) -> None: ...
@@ -89,7 +92,7 @@ class Roundtable:
                 raise ValueError("No public search issued for that participant.")
             if any(link_identity(i["url"]) == link_identity(url) for i in items):
                 continue
-            if sum(i["person"] == name for i in items) >= limit:
+            if sum(i.get("attempts", 1) for i in items if i["person"] == name) >= limit:
                 raise ValueError("Source limit reached. Ask before increasing it.")
             items.append({"person": name, "url": url, "reader": reader, "origin": origin,
                           "slug": "source-" + digest(url)[:20], "status": "pending"})
@@ -108,6 +111,17 @@ class Roundtable:
         return {**result, "version": version}
 
     def run(self, action: str, slug: str, version: int | None, data: Data) -> Data:
+        if action == "list":
+            summaries = []
+            for key in self.library.slugs():
+                history = self.library.history(key)
+                latest = history[-1]
+                summaries.append({"slug": key, "question": latest["question"],
+                                  "names": latest["names"], "updated": latest["saved_at"],
+                                  "has_brief": "sealed" in latest})
+            return {"roundtables": sorted(summaries, key=lambda s: s["updated"], reverse=True)}
+        if action == "affected":
+            return {"roundtables": self.library.affected(slug)}
         if action in ("preview", "draft"):
             state = self.initial(data)
             if action == "preview":
@@ -124,7 +138,13 @@ class Roundtable:
             state = self.initial(data)
         elif history and action != "start":
             state = deepcopy(history[-1])
-            if action == "approve":
+            if action == "retire":
+                return {"retired": self.library.retire(slug, version)}
+            if action == "identify":
+                self.identify(state, data)
+            elif action == "retry":
+                self.retry(state, data)
+            elif action == "approve":
                 if "add" in data:
                     added = participants({"names": data["add"]})
                     state["names"] = participants({"names": state["names"] + added})
@@ -151,6 +171,33 @@ class Roundtable:
         result = self.view(state, version + 1)
         self.library.save(slug, version, state)
         return result
+
+    @staticmethod
+    def identify(state: Data, data: Data) -> None:
+        old = person(data, state)
+        new = " ".join(required(data, "name").split())
+        state["names"] = participants({"names": [new if n == old else n for n in state["names"]]})
+        for row in state["items"] + state["queries"]:
+            if row["person"] == old:
+                row["person"] = new
+        # A new identity requires a fresh attribution check, even with the same URL.
+        state.pop("sealed", None)
+
+    @staticmethod
+    def retry(state: Data, data: Data) -> None:
+        url = required(data, "url")
+        for item in state["items"]:
+            if item["url"] == url and item["status"] == "failed":
+                limit = data.get("limit", state["limit"])
+                used = sum(i.get("attempts", 1) for i in state["items"] if i["person"] == item["person"])
+                if type(limit) is not int or limit < state["limit"] or used >= limit:
+                    raise ValueError("Request an increased limit to cover another attempt.")
+                state["limit"] = limit
+                item["attempts"] = item.get("attempts", 1) + 1
+                item["status"] = "pending"
+                item.pop("reason", None)
+                return
+        raise ValueError("Choose an exact failed URL.")
 
     def discover(self, slug: str, version: int, state: Data, action: str, data: Data) -> int:
         value = required(data, "path" if action == "report" else "query")
@@ -180,13 +227,19 @@ class Roundtable:
 
     def collect(self, slug: str, version: int, state: Data) -> Data:
         for item in state["items"]:
-            if item["status"] != "pending":
+            if item["status"] not in ("pending", "started"):
                 continue
-            item["status"] = "started"
-            self.library.save(slug, version, state)
-            version += 1
+            interrupted = item["status"] == "started"
+            if not interrupted:
+                item["status"] = "started"
+                self.library.save(slug, version, state)
+                version += 1
             try:
-                result = self.library.existing(item) or self.readers.capture(item)
+                result = self.library.existing(item)
+                if not result and interrupted:
+                    raise ValueError("Interrupted before a complete capture. Ask to retry.")
+                if not result:
+                    result = self.readers.capture(item)
                 item.update(result)
                 self.library.record(item)
                 item["status"] = "captured"
