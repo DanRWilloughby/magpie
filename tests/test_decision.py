@@ -54,8 +54,20 @@ class DecisionTests(LibraryCase):
         with self.assertRaises(ValueError):
             self.run_at("enable", {**PLAN, "token": token})
 
+    def test_client_can_offer_and_reveal_by_opaque_id_without_shell_input(self) -> None:
+        token = self.cli("decision", "preview", data=PLAN)["token"]
+        self.cli("decision", "enable", data={**PLAN, "token": token})
+        key = self.cli("decision", "cues")["cues"][0]["id"]
+        self.cli("decision", "offer", "--id", "invalid", error="id")
+        self.cli("decision", "feedback", "--id", key, error="id")
+        offer = self.cli("decision", "offer", "--id", key)
+        self.assertEqual(offer["question"], CARD["question"])
+        self.assertEqual(self.cli("decision", "reveal", "--id", key)["quote"], CARD["quote"])
+
     def test_unreviewed_or_invalid_material_blocked(self) -> None:
         for patch in ({"quote": "Not in that lecture"}, {"when": ""}, {"extra": "hide me"},
+                      {"title": "Workshop (notes/private.md)"}, {"title": "Course [plan](/Users/me/personal.md)"},
+                      {"question": "Open `rivals/customer.md`?"}, {"avoid": "Read ../preferences/home.md"},
                       {"question": "open /Users/example/private"}, {"title": "https://example.org/x"},
                       {"quote": "x"*361}, {"title": "paste\nthis"}, {"avoid": 42}):
             with self.subTest(patch=patch), self.assertRaises(ValueError):
@@ -94,6 +106,14 @@ class DecisionTests(LibraryCase):
         self.run_at("feedback", {**req, "result": "acted"}, 7)
         self.assertEqual(self.run_at("status", offset=7)["counts"], {"changed": 1, "acted": 1})
         self.assertEqual(self.run_at("cues", offset=14)["cues"][0]["kind"], "passage")
+
+    def test_late_feedback_still_mutes_the_situation(self) -> None:
+        first = self.enable()
+        self.run_at("offer", {"id": first})
+        second = self.run_at("cues", offset=7)["cues"][0]["id"]
+        self.run_at("offer", {"id": second}, 7)
+        self.run_at("feedback", {"id": first, "result": "irrelevant"}, 8)
+        self.assertEqual(self.run_at("cues", offset=14)["cues"], [])
 
     def test_current_source_required_for_offers_and_reveals(self) -> None:
         key = self.enable()

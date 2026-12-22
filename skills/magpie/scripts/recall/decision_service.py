@@ -16,7 +16,10 @@ from records import Data, required
 REACTIONS = {"useful", "changed", "irrelevant", "later", "pass"}
 OUTCOMES = {"acted", "did-not-act", "unclear"}
 DISPLAY = ("when", "avoid", "title", "question", "quote")
-LOCATION = re.compile(r"(?:\w+://|www\.|(?:^|\s)(?:[/~]|[a-z]:\\|(?:raw|notes|rivals)/))", re.IGNORECASE)
+LOCATION = re.compile(
+    r"\w+://|www\.|(?<!\w)(?:[/\\]|[a-z]:\\|(?:~|\.{1,2}|raw|notes|rivals|preferences|learning)[/\\])",
+    re.IGNORECASE,
+)
 
 
 class Store(Protocol):
@@ -96,13 +99,15 @@ class Decisions:
             return []
         options: list[tuple[Data, int]] = []
         for index, card in enumerate(self.cards):
-            last = next((r for r in reversed(self.offers) if r["index"] == index), None)
+            history = [r for r in self.offers if r["index"] == index]
+            if any(self.results.get(r["id"]) == "irrelevant" for r in history):
+                continue
             kind = "passage"
-            if last:
-                reaction = self.results.get(last["id"])
-                if reaction == "irrelevant" or (self.today - date.fromisoformat(last["on"])).days < 7:
+            if history:
+                last = history[-1]
+                if (self.today - date.fromisoformat(last["on"])).days < 7:
                     continue
-                if reaction == "changed":
+                if self.results.get(last["id"]) == "changed":
                     kind = "followup"
             try:
                 self.checked(card)
