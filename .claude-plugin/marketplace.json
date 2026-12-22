@@ -9,12 +9,12 @@
     {
       "name": "magpie",
       "source": "./",
-      "description": "Keep a local Markdown library. Use saved passages to practice a new question, make a decision and check the result. Open the visual desk, compare sources or choose one question for an assistant.",
+      "description": "Keep a local Markdown library. Use saved passages to practice a new question, make a decision and check the result. Run a roundtable from names and links, revisit cited passages in Desk or choose one question for an assistant.",
       "version": "1.0.0",
       "author": { "name": "Daniel Willoughby" },
       "license": "MIT",
       "category": "productivity",
-      "keywords": ["memory", "knowledge-capture", "personal-learning", "video", "competitor-analysis", "local-first"]
+      "keywords": ["memory", "knowledge-capture", "personal-learning", "roundtable", "video", "competitor-analysis", "local-first"]
     }
   ]
 }

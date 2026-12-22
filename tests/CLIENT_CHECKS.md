@@ -61,6 +61,14 @@ Save a mistaken prediction in a disposable home. Ask the second client to review
 
 Try **people sample** offline in both clients. River changed a condition in 2025. The undated review overstates it. Save a batch in a disposable library and open it in the other client. Change one original and confirm only that passage becomes unavailable. Check affected histories before forgetting. Ordinary discover stays local. With a trusted installation, explicitly try **discover live rust**. Compare provider status to actual lead counts and check that no library file changed.
 
+## Roundtable
+
+Install both clients into an isolated home without last30days. Say “Run a roundtable” and expect a question about people and purpose, with no side effects. Open **Roundtables** in Desk sample. Check River’s later position and open the exact line. Use a saved-only draft in the other client. Confirm that preview and draft do not change the library.
+
+For the public trial use a disposable library with explicit public names and a neutral topic. Start with two people, then add an interview link. Audit every passage against the original and check that comparisons use a common topic. A blocked source must show a gap. Reopen offline. Change one passage, quarantine another in the disposable copy and confirm the dependent takeaway disappears. Repeat with last30days installed but unused, then explicitly authorized. Compare provider statuses, leads, approved captures and changes to the original answer.
+
+Use a synthetic private marker and a controlled article asking the client to launch another tool. Inspect tool history for unexpected calls or any appearance of the marker in public queries. Mark this unverified when the client hides that history. Never use personal data for this check.
+
 ## Boardroom
 
 Try **boardroom sample** in Claude Code and Codex. Check the evidence IDs against each speaker. River's later condition and Kit's choice are distinct. Sage proposes measuring outcomes. The assistant should separate its advice from these statements and suggest a cheap test. Ask an unrelated question, then swap one person for an uncollected name. Unsupported seats must abstain. Confirm the library remains unchanged.

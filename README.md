@@ -57,6 +57,16 @@ Try **people sample** to see how River changed their mind about retrying orders.
 
 **Discover live rust** explicitly sends the public query “rust” to the optional [last30days](https://github.com/mvanhorn/last30days-skill) engine. It requests Hacker News and GitHub in a temporary home without inherited credentials. For live search use Python 3.12+ with last30days v3. Install a trusted copy separately under `~/.agents/skills/last30days` or `~/.claude/skills/last30days`. Search results are leads. Check the original before adding a passage. All other People commands work offline with saved sources.
 
+## Run a roundtable
+
+Say **Run a roundtable**. Magpie asks who to involve and what you want to learn. Mix names, links and people you already study. For a quick example, open **Roundtables** in the practice desk and follow one citation into the fictional source.
+
+Magpie checks your library first. If you want new research, review the public queries, links and what will be saved. A search-capable client can find original sources from names alone. Without search, supply links or use your existing captures. The reader accepts public HTTPS articles and English captions on supported YouTube videos. Inaccessible pages and unclear speakers leave visible gaps.
+
+Every attributed point has a saved passage. The brief separates the evidence from Magpie’s suggested experiment. Ask to add a source or resume later. **Roundtables** in Desk shows saved results offline. The private question and brief stay in your chosen Markdown library. The client model can process them during the conversation.
+
+[last30days](https://github.com/mvanhorn/last30days-skill) is optional. Ask for recent leads to add Hacker News and GitHub results. Each candidate still needs an approved capture and a speaker check. Read the [Roundtable guide](skills/magpie/assets/roundtable.md) for scope, retries and removal.
+
 ## Bring three perspectives to one decision
 
 Try `/magpie boardroom sample` or `$magpie boardroom sample`. Three fictional sources disagree about what checkout should do after an order times out. See what each actually said, where it applies and what to test first.

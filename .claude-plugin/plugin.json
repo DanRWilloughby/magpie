@@ -1,9 +1,9 @@
 {
   "name": "magpie",
   "version": "1.0.0",
-  "description": "Keep a local Markdown library. Use saved passages to practice a new question, make a decision and check the result. Open the visual desk, compare sources or choose one question for an assistant.",
+  "description": "Keep a local Markdown library. Use saved passages to practice a new question, make a decision and check the result. Run a roundtable from names and links, revisit cited passages in Desk or choose one question for an assistant.",
   "author": { "name": "Daniel Willoughby", "url": "https://github.com/DanRWilloughby" },
   "homepage": "https://github.com/DanRWilloughby/magpie",
   "license": "MIT",
-  "keywords": ["memory", "knowledge-capture", "personal-learning", "video", "competitor-analysis", "second-brain", "local-first"]
+  "keywords": ["memory", "knowledge-capture", "personal-learning", "roundtable", "video", "competitor-analysis", "second-brain", "local-first"]
 }

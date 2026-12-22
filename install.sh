@@ -12,6 +12,9 @@ case "$#:${1:-}:${2:-}" in
 esac
 
 for file in SKILL.md assets/cheat-sheet.html assets/cheat-sheet.pdf \
+  assets/roundtable.md scripts/recall/roundtable.py scripts/recall/roundtables.py \
+  scripts/recall/roundtable_evidence.py scripts/recall/roundtable_store.py \
+  scripts/recall/public_article.py scripts/recall/public_video.py scripts/capture/media.py \
   assets/learning.md assets/desk/desk.html assets/desk/desk.css assets/desk/art.js \
   assets/desk/desk.js assets/desk/actions.js assets/desk/mark.svg assets/sample/raw/lecture/transcript.md \
   scripts/recall/learn.py scripts/recall/progress.py scripts/recall/shelf.py scripts/recall/learning.py \

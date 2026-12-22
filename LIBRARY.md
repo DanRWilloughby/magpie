@@ -15,6 +15,7 @@ The library is the product: plain markdown you own, readable by any tool (Obsidi
   topics/        optional saved questions with one numbered Markdown file per answer
   study/         optional lesson attempts, feedback and next questions
   people/        selected references by person, source type and publication date
+  roundtables/   private questions, approvals, research outcomes and cited briefs
   learning/      goals, ordered questions, attempts, real decisions and methods
   preferences/   local check-in choices, source selections and reservations
   .trash/        forget-quarantine (moved, never rm'd; purge manually after 14 days)
@@ -57,6 +58,12 @@ Before quarantine, check the learning histories and preferences affected by the 
 ## People
 
 Approved batches under `people/<slug>/` retain dates, source types and line references. The original text stays in the library. Reading checks each reference and separates commentary. Keep publication dates distinct from save times. Before forgetting a source run `people.py affected <slug>` and quarantine the listed histories too. Ordinary search excludes profiles.
+
+## Roundtables
+
+Each approved session keeps numbered Markdown revisions under `roundtables/<slug>/`. This private history is excluded from recall and writing. Read it through Roundtable or Desk so changed references are rechecked. A session can be retired to `.trash/` without removing the originals. Before forgetting a source run `roundtable.py affected <source-slug>` and quarantine every listed session, including earlier revisions.
+
+Public articles store extracted text and an inert copy of the HTML when available. Never execute the retained markup. Check context and ambiguous formatting before attributing a passage. Optional discovery leads have no evidentiary weight on their own.
 
 ## Boardroom
 

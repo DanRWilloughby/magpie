@@ -38,6 +38,12 @@ class SetupTests(unittest.TestCase):
                 self.assertEqual((client / "assets" / guide).read_bytes(),
                                  (ROOT / "skills/magpie/assets" / guide).read_bytes())
             self.assertTrue((client / "assets/board.md").is_file())
+            for asset in ("assets/roundtable.md", "scripts/recall/roundtable.py",
+                          "scripts/recall/roundtable_evidence.py", "scripts/recall/roundtable_store.py",
+                          "scripts/recall/roundtables.py", "scripts/recall/public_article.py",
+                          "scripts/recall/public_video.py"):
+                self.assertTrue((client / asset).is_file(), asset)
+            self.assertFalse((client / "scripts/last30days.py").exists())
             self.assertTrue((client / "scripts/recall/board.py").is_file())
             self.assertTrue((client / "assets/people.md").is_file())
             self.assertTrue((client / "scripts/recall/people.py").is_file())
