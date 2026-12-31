@@ -1,12 +1,31 @@
+![Magpie. Learn from anything. Build on everything. A magpie flies over a red train.](assets/magpie-hero.jpg)
+
 # Magpie 1.0
+
+Magpie is a free skill for Claude Code and Codex. Give it a video, podcast, article or PDF and it saves the source and a note as plain Markdown in your own folder. Later you can ask it a question, practice what you learned, compare what different people said, or check how a decision turned out. Answers point back to the line they came from. When nothing you saved covers the question, Magpie says so.
+
+**[See it on the website](https://danbuiltthis.com/magpie)** · **[Try it in two minutes](#try-it-in-two-minutes)** · **[Install](#install)** · [Cheat sheet (PDF)](skills/magpie/assets/cheat-sheet.pdf) · [Interactive cheat sheet (HTML)](skills/magpie/assets/cheat-sheet.html) · [What changed](#whats-new-in-magpie)
+
+| | What it does | Say |
+| --- | --- | --- |
+| **Capture** | Saves the source once. You pick what it is to you: learn, research, steal, rival or content. | `/magpie <link or file>` |
+| **Ask** | Finds the passage that answers your question, with the timestamp or line. | `/magpie ask sample` |
+| **Follow** | Compares new reading with your last saved answer. | `/magpie revisit sample` |
+| **Practice** | Asks about the idea in a new situation, then shows you the original. | `/magpie desk sample` |
+| **Roundtable** | Brings several people's own words to one question and shows who's missing. | `/magpie run a roundtable` |
+| **Decide** | Keeps a decision with the passages behind it, so you can come back to the result. | `/magpie apply` |
+
+In Codex, use `$magpie`. The commands that end in **sample** use a fictional library and save nothing to yours.
+
+![How Magpie works. Capture a source, pick a lens, keep it in your Markdown library, then ask, practice, run a roundtable or decide. What you save goes back into the library.](assets/magpie-architecture.svg)
+
+## Why you'd use it
 
 You read how to freeze a bird in flight. A week later a train goes by. You want the number on the engine sharp and the trees behind it streaked. What would you do with the camera?
 
 Magpie keeps the passage you saved, asks a different question later and lets you check your answer against the original line. When the idea changes a real decision, you can come back and see how that decision turned out.
 
 Open a visual learning desk or use Claude Code and Codex with the same local Markdown library. Your existing captures, lessons, people and questions still work.
-
-**[One-page cheat sheet (PDF)](skills/magpie/assets/cheat-sheet.pdf)** · **[Interactive cheat sheet (HTML)](skills/magpie/assets/cheat-sheet.html)** · [Install](#install) · [What changed](#whats-new-in-magpie)
 
 ## Try it in two minutes
 
@@ -18,6 +37,12 @@ python3 -B skills/magpie/scripts/recall/desk.py --sample
 
 The browser opens a fictional library. Answer a question before looking at the original. Then try a different decision, consult a saved perspective and check the result. Close the desk with Control-C in the terminal. The sample disappears and your personal library stays untouched. A browser-only [photography exercise](teaser/index.html) also works directly from the checkout.
 
+![The Desk asks how you would photograph a passing train, before showing the source.](assets/desk-question.png)
+
+Answer first. Then the Desk puts your words beside the original passage and asks what stuck.
+
+![Your answer sits above the original passage, with its file and line number. You choose when to try again.](assets/desk-answer.png)
+
 ## Start with your own question
 
 Run `python3 -B skills/magpie/scripts/recall/desk.py --library "$HOME/Documents/Magpie"` with an existing library, or substitute its full path. Set up an empty library with **init** if needed. Only open the local address on your own computer.
@@ -27,6 +52,8 @@ Run `python3 -B skills/magpie/scripts/recall/desk.py --library "$HOME/Documents/
 - **Try it again.** Make a prediction. Compare it with the source. When you need help, the question comes back sooner. A practice rating only records your judgment.
 - **Use it.** Consult people whose words you saved. Record an earlier plan, a decision, the test and eventually the result. Keep a useful method with an exception.
 - **Give an assistant one question.** Check-ins start off. Once enabled, a local visit may surface one question. For Duet or Grok Bot you can review and copy a dated question by hand, then bring your answer back for review. No account connection, timer or library upload. See the [private handoff](agents/README.md).
+
+<img src="assets/desk-decision.png" width="560" alt="A saved decision with the earlier plan, an objection, a test and the two passages behind it. It is waiting for an outcome.">
 
 Read the [personal learning guide](skills/magpie/assets/learning.md) for the chat commands, records and safeguards.
 
@@ -74,6 +101,8 @@ Say **Run a roundtable**. Magpie asks who to involve and what you want to learn.
 Magpie checks your library first. If you want new research, review the public queries, links and what will be saved. A search-capable client can find original sources from names alone. Without search, supply links or use your existing captures. The reader accepts public HTTPS articles and English captions on supported YouTube videos. Inaccessible pages and unclear speakers leave visible gaps.
 
 Every attributed point has a saved passage. The brief separates the evidence from Magpie’s suggested experiment. Ask to add a source or resume later. **Roundtables** in Desk shows saved results offline. The private question and brief stay in your chosen Markdown library. The client model can process them during the conversation.
+
+![A saved roundtable in the Desk. Three fictional people, one takeaway and a test to try.](assets/desk-roundtable.png)
 
 [last30days](https://github.com/mvanhorn/last30days-skill) is optional. Ask for recent leads to add Hacker News and GitHub results. Each candidate still needs an approved capture and a speaker check. Read the [Roundtable guide](skills/magpie/assets/roundtable.md) for scope, retries and removal.
 
@@ -191,9 +220,7 @@ What makes a source worth keeping?
 
 ## How it works
 
-![Magpie capture workflow](assets/magpie-architecture.svg)
-
-[Visual tour and command reference](HOW-IT-WORKS.html) · [Library layout](LIBRARY.md) · [Example sources](examples/)
+See [the diagram at the top](#magpie-10) · [Visual tour and command reference](HOW-IT-WORKS.html) · [Library layout](LIBRARY.md) · [Example sources](examples/)
 
 Two axes, one command.
 
